@@ -2,7 +2,7 @@ import { useRef, useState, useEffect } from "react"
 
 import { Mail, Phone, MapPin, Send, MessageCircle, Clock, Shield,  } from "lucide-react"
 import { Box, Typography, Grid, Card, CardContent, CardHeader, Button, TextField, TextareaAutosize } from "@mui/material"
-import { useScrollAnimation } from "../../hooks/useScrollAnimation"
+import { useScrollAnimation } from "../hooks/useScrollAnimation"
 import emailjs from "@emailjs/browser"
 
 export function Contact() {

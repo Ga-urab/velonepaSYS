@@ -1,6 +1,6 @@
 import { Users, Award, Clock, Target } from "lucide-react"
 import { Box, Typography, Grid, Paper, useTheme } from "@mui/material"
-import { useScrollAnimation } from "../../hooks/useScrollAnimation"
+import { useScrollAnimation } from "../hooks/useScrollAnimation"
 
 export function About() {
   const theme = useTheme()

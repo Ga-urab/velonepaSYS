@@ -1,10 +1,10 @@
 import React from "react"
-import { Hero } from "../pages/components/hero"
-import { About } from "../pages/components/about"
-import { Services } from "../pages/components/services"
+import { Hero } from "../components/hero"
+import { About } from "../components/about"
+import { Services } from "../components/services"
 // import { Portfolio } from "../pages/components/portfolio"
-import { Contact } from "../pages/components/contact"
-import { Navigation } from "../pages/components/navigation"
+import { Contact } from "../components/contact"
+import { Navigation } from "../components/navigation"
 
 export default function Home() {
   return (

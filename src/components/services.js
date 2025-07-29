@@ -1,6 +1,6 @@
 import { Code2, Smartphone, Cloud, Database, Palette, Shield, Car, Route, BadgeCheck, Shapes, User } from "lucide-react"
 import { Box, Typography, Paper, Card, CardContent, CardHeader, Button } from "@mui/material"
-import { useScrollAnimation } from "../../hooks/useScrollAnimation"
+import { useScrollAnimation } from "../hooks/useScrollAnimation"
 
 export function Services() {
   const { elementRef: titleRef, isVisible: titleVisible } = useScrollAnimation()

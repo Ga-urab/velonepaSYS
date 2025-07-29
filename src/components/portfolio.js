@@ -1,6 +1,6 @@
 import { ExternalLink, Github, Star } from "lucide-react"
 import Image from "next/image"
-import { useScrollAnimation } from "../../hooks/useScrollAnimation"
+import { useScrollAnimation } from "../hooks/useScrollAnimation"
 import {
   Box,
   Typography,
