@@ -71,8 +71,7 @@ export function About() {
               transition: 'all 1s ease 0.3s'
             }}
           >
-              As an official Yango partner, we are currently providing Marketing and Management Facilities to riders within Yango and we currently operate our own riding fleet inside Kathmandu Valley.
-          </Typography>
+At Velonepa, we are building a trusted platform that connects people, purpose, and progress. As a growing service provider in Nepal’s mobility space, we proudly support reliable transportation solutions through our valued partnership with Yango — a global champion in ride-hailing.          </Typography>
         </Box>
 
 <Grid
@@ -187,10 +186,10 @@ To revolutionize mobility in Nepal by delivering smart, scalable fleet managemen
     }}
   >
     {[
-      { value: '24/7', label: 'Support', color: theme.palette.primary.light },
-      { value: '100%', label: 'Secure', color: theme.palette.success.light },
-      { value: 'Bonus', label: 'Timely', color: theme.palette.secondary.light },
-      { value: 'Pro', label: 'Team', color: theme.palette.warning.light },
+      { value: '24/7', label: 'Customer Service', color: theme.palette.primary.light },
+      { value: 'Peak', label: 'Agility', color: theme.palette.success.light },
+      { value: 'Maximum', label: 'Growth', color: theme.palette.secondary.light },
+      { value: '100%', label: 'Trust', color: theme.palette.warning.light },
     ].map((item, index) => (
       <Paper
         key={index}

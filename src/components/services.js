@@ -1,4 +1,17 @@
-import { Code2, Smartphone, Cloud, Database, Palette, Shield, Car, Route, BadgeCheck, Shapes, User } from "lucide-react"
+
+import {
+  Code2,
+  Smartphone,
+  Cloud,
+  Database,
+  Palette,
+  Shield,
+  Car,
+  Route,
+  BadgeCheck,
+  Shapes,
+  User
+} from "lucide-react";
 import { Box, Typography, Paper, Card, CardContent, CardHeader, Button } from "@mui/material"
 import { useScrollAnimation } from "../hooks/useScrollAnimation"
 
@@ -8,50 +21,49 @@ export function Services() {
   const { elementRef: ctaRef, isVisible: ctaVisible } = useScrollAnimation()
 
   const services = [
-    {
-      icon: Route,
-      title: "Fleet Management",
-      description: "We manage and facilitate a fleet or over 200 riders within Yango bu providing them help and support.",
-      color: "#60a5fa",
-      bgColor: "linear-gradient(135deg, rgba(59,130,246,0.2), rgba(37,99,235,0.2))",
-    },
-    {
-      icon: Smartphone,
-      title: "Customer Support",
-      description: "We provide full support during office time of 10:00AM to 6:00PM everyday and soft support 24/7",
-      color: "#34d399",
-      bgColor: "linear-gradient(135deg, rgba(16,185,129,0.2), rgba(5,150,105,0.2))",
-    },
-    {
-      icon: BadgeCheck,
-      title: "Bonus Provision",
-      description: "We timely provide your bonus on our earliest convinient hour.",
-      color: "#a78bfa",
-      bgColor: "linear-gradient(135deg, rgba(139,92,246,0.2), rgba(124,58,237,0.2))",
-    },
-    {
-      icon: Database,
-      title: "Monetary Support",
-      description: "For our riders using comapnaies vehicle, we provide full support with additional icentive based on performance.",
-      color: "#facc15",
-      bgColor: "linear-gradient(135deg, rgba(234,179,8,0.2), rgba(202,138,4,0.2))",
-    },
-    {
-      icon: User,
-      title: "Driver Rewards",
-      description: "We evaluate our riders working within our fleet and organise our own programs to reward and support hard workers.",
-      color: "#f472b6",
-      bgColor: "linear-gradient(135deg, rgba(236,72,153,0.2), rgba(219,39,119,0.2))",
-    },
-    {
-      icon: Car,
-      title: "Rental Vehicles",
-      description: "We provide vehicles on rent for interested and deserving riders to use and earn money while providing salary like provisions",
-      color: "#f87171",
-      bgColor: "linear-gradient(135deg, rgba(239,68,68,0.2), rgba(220,38,38,0.2))",
-    },
-  ]
-
+  {
+    icon: BadgeCheck, // 🏅 Best for certifications, training success
+    title: "Workshops and Trainings",
+    description: "We conduct regular workshops and training sessions to enhance rider skills, safety awareness, and operational efficiency.",
+    color: "#60a5fa",
+    bgColor: "linear-gradient(135deg, rgba(59,130,246,0.2), rgba(37,99,235,0.2))",
+  },
+  {
+    icon: Smartphone, // 📱 Suits tech-based learning and support
+    title: "Competency and Capacity Building",
+    description: "We focus on developing professional and personal competencies of our riders through targeted programs and daily support.",
+    color: "#34d399",
+    bgColor: "linear-gradient(135deg, rgba(16,185,129,0.2), rgba(5,150,105,0.2))",
+  },
+  {
+    icon: Route, // 🧭 Navigation and movement
+    title: "Mobility Service",
+    description: "We ensure seamless rider deployment and mobility support to meet dynamic transportation needs efficiently.",
+    color: "#a78bfa",
+    bgColor: "linear-gradient(135deg, rgba(139,92,246,0.2), rgba(124,58,237,0.2))",
+  },
+  {
+    icon: Database, // 📊 Aggregation, structure, data
+    title: "Aggregation",
+    description: "We manage and support riders using company vehicles, offering structured operations and performance-based incentives.",
+    color: "#facc15",
+    bgColor: "linear-gradient(135deg, rgba(234,179,8,0.2), rgba(202,138,4,0.2))",
+  },
+  {
+    icon: User, // 👤 Community-focused
+    title: "Building Freelance Driver Community",
+    description: "We foster a strong community of freelance drivers by recognizing performance and creating growth opportunities.",
+    color: "#f472b6",
+    bgColor: "linear-gradient(135deg, rgba(236,72,153,0.2), rgba(219,39,119,0.2))",
+  },
+  {
+    icon: Car, // 🚗 Obvious fit for rentals and vehicles
+    title: "Vehicle Rentals for Mobility Service",
+    description: "We offer vehicle rentals to qualified riders, enabling income opportunities with structured earnings and support.",
+    color: "#f87171",
+    bgColor: "linear-gradient(135deg, rgba(239,68,68,0.2), rgba(220,38,38,0.2))",
+  },
+];
   return (
     <Box component="section" id="services" sx={{ py: 10, bgcolor: "#020617", position: "relative", overflow: "hidden" }}>
       <Box sx={{ position: "absolute", inset: 0, background: "linear-gradient(to bottom, transparent, rgba(168,85,247,0.05), transparent)" }} />

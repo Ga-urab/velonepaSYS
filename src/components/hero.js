@@ -163,25 +163,65 @@ export function Hero() {
             </Stack>
 
             {/* Title */}
-            <Typography
-              variant="h2"
-              sx={{
-                fontSize: { xs: '3rem', md: '6rem' },
-                fontWeight: 'bold',
-                background: 'linear-gradient(to right, white, #bfdbfe, #ddd6fe)',
-                WebkitBackgroundClip: 'text',
-                color: 'transparent',
-                animation: 'pulse-glow 3s ease-in-out infinite',
-                position: 'relative',
-              }}
-            >
-              We are Velonepa
-              <Sparkles style={{ position: 'absolute', top: -20, right: -20 }} color="#facc15" />
-            </Typography>
+<Box
+  sx={{
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 2,
+    flexWrap: 'wrap',
+    position: 'relative',
+  }}
+>
+  <Typography
+    variant="h2"
+    sx={{
+      fontSize: { xs: '2.5rem', md: '4.5rem' },
+      fontWeight: 'bold',
+      color: 'white',
+    }}
+  >
+    We are
+  </Typography>
 
-            <Typography variant="h4" sx={{ color: 'text.secondary' }}>
-              An Official Partner of Yango
-            </Typography>
+  <Box
+    component="img"
+    src="/herologo.png"
+    alt="VeloNepa Logo"
+    sx={{
+      height: { xs: 50, md: 80 },
+      objectFit: 'contain',
+    }}
+  />
+
+  <Sparkles style={{ position: 'absolute', top: -20, right: -20 }} color="#facc15" />
+</Box>
+
+<Box
+  sx={{
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 1,
+    mt: 2,
+    flexWrap: 'wrap',
+  }}
+>
+  <Typography variant="h5" sx={{ color: 'text.secondary' }}>
+    An Official Partner of
+  </Typography>
+
+  <Box
+    component="img"
+    src="/yango.png"
+    alt="Yango Logo"
+    sx={{
+      height: { xs: 30, md: 40 },
+      objectFit: 'contain',
+    }}
+  />
+</Box>
+
 
           
 
