@@ -1,4 +1,4 @@
-import React from "react"
+import Head from "next/head";
 import { Hero } from "../components/hero"
 import { About } from "../components/about"
 import { Services } from "../components/services"
@@ -8,9 +8,12 @@ import { Navigation } from "../components/navigation"
 
 export default function Home() {
   return (
+    <>
+          <Head>
+            <title>VeloNepa</title>
+            <meta name="description" content="Excel file split and export" />
+          </Head>
     <div className="min-h-screen bg-slate-900 text-white flex justify-center items-center">
-            {/* <h1 className="text-4xl animate-bounce">Tailwind is working!</h1> */}
-
       <Navigation />
       <Hero />
       <About />
@@ -18,5 +21,6 @@ export default function Home() {
       {/* <Portfolio /> */}
       <Contact />
     </div>
+    </>
   )
 }
