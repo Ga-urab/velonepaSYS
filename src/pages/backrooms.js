@@ -59,7 +59,7 @@ export default function Home() {
           </div>
         ) : (
           <>
-                  <h1>VeloNepa Financial Toolkit</h1>
+                  <h1>VeloNepa Financial Toolkit </h1>
 
             {!showForm && (
               <div
