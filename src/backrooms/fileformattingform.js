@@ -1,11 +1,24 @@
-// components/FileFormattingForm.js
 import * as XLSX from "xlsx";
 import { useState } from "react";
+import {
+  Card,
+  CardContent,
+  CardActions,
+  Typography,
+  Button,
+  Box,
+  Divider,
+  Alert,
+  Grid,
+  IconButton,
+} from "@mui/material";
+import CloudUploadIcon from "@mui/icons-material/CloudUpload";
+import CloseIcon from "@mui/icons-material/Close";
 
 const bankCodeMap = {
   "Agricultural Development Bank Ltd.": "0301",
   "Best Finance Company Ltd.": "7516",
-  "Central Finance Ltd": "9906",
+  "Central Finance Ltd.": "9906",
   "Citizens Bank International Ltd.": "2001",
   "Everest Bank Ltd.": "1001",
   "Excel Development Bank Ltd.": "7502",
@@ -17,7 +30,7 @@ const bankCodeMap = {
   "Gurkhas Finance Ltd.": "8301",
   "Himalayan Bank Ltd.": "0701",
   "ICFC Finance Ltd.": "9919",
-  "Jyoti Bikash Bank Ltd": "6001",
+  "Jyoti Bikas Bank Ltd.": "6001",
   "Kamana Sewa Bikas Bank Ltd.": "6801",
   "Kumari Bank Ltd.": "1601",
   "Laxmi Sunrise Bank Ltd.": "2201",
@@ -30,7 +43,7 @@ const bankCodeMap = {
   "Nabil Bank Ltd.": "0401",
   "NIC Asia Bank Ltd.": "2301",
   "Nepal Bank Ltd.": "0101",
-  "Nepal Investment Mega Bank Ltd.": "0501",
+  "Nepal Investment Mega Bank Ltd": "0501",
   "Nepal SBI Bank Ltd.": "0801",
   "NMB Bank Ltd.": "2501",
   "Pokhara Finance Ltd.": "9905",
@@ -99,7 +112,6 @@ export default function FileFormattingForm({ onClose }) {
       "Remarks 1/End to end Id (Max 30 Characters*)",
       "Remarks 2",
     ];
-
     const rows = data.map((row) => [
       row.transactionAmount,
       row.bankName,
@@ -108,7 +120,6 @@ export default function FileFormattingForm({ onClose }) {
       row.remarks1,
       row.remarks2,
     ]);
-
     const aoa = isBankFile ? [[], [], [], headers, ...rows] : [headers, ...rows];
     const sheet = XLSX.utils.aoa_to_sheet(aoa);
     const workbook = XLSX.utils.book_new();
@@ -131,82 +142,167 @@ export default function FileFormattingForm({ onClose }) {
   };
 
   const exportKhaltiConnectIPSFormat = (data, filename) => {
-  const headers = ["Mobile/Email", "Amount", "Remarks"];
-  const rows = data.map((row) => [
-    row.accountNumber,
-    row.transactionAmount,
-    `${row.remarks1} ${row.remarks2}`,
-  ]);
-
-  const aoa = [[], [], [], headers, ...rows]; // Add 3 empty rows before headers
-  const sheet = XLSX.utils.aoa_to_sheet(aoa);
-  const workbook = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(workbook, sheet, "Khalti");
-  XLSX.writeFile(workbook, filename);
-};
-
+    const headers = ["Mobile/Email", "Amount", "Remarks"];
+    const rows = data.map((row) => [
+      row.accountNumber,
+      row.transactionAmount,
+      `${row.remarks1} ${row.remarks2}`,
+    ]);
+    const aoa = [[], [], [], headers, ...rows];
+    const sheet = XLSX.utils.aoa_to_sheet(aoa);
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, sheet, "Khalti");
+    XLSX.writeFile(workbook, filename);
+  };
 
   const today = new Date().toISOString().split("T")[0];
 
   return (
-    <div style={{ border: "1px solid #ccc", padding: "1rem", marginTop: "1rem" }}>
-      <h2>Upload Excel File</h2>
-      <input type="file" accept=".xlsx, .xls" onChange={handleFileUpload} />
-      {fileName && <p>Uploaded: {fileName}</p>}
-{(khaltiData.length > 0 ||
-  bankData.length > 0 ||
-  missingBankData.length > 0) && (
-  <div style={{ marginTop: "1rem" }}>
-    {khaltiData.length > 0 && (
-      <>
-        <button
-          onClick={() =>
-            exportKhaltiFormat(khaltiData, `khalti-${today}.xlsx`)
-          }
-          style={{ marginRight: "1rem" }}
+    <Card variant="outlined" sx={{ mt: 4 }}>
+      <CardContent>
+        <Box display="flex" justifyContent="space-between" alignItems="center">
+          <Typography variant="h6">Upload Excel File</Typography>
+      
+        </Box>
+
+        <Box mt={2}>
+          <Button
+            variant="contained"
+            component="label"
+            startIcon={<CloudUploadIcon />}
+          >
+            Choose File
+            <input
+              hidden
+              type="file"
+              accept=".xlsx, .xls"
+              onChange={handleFileUpload}
+            />
+          </Button>
+        </Box>
+
+        {fileName && (
+          <Alert severity="success" sx={{ mt: 2 }}>
+            Uploaded: {fileName}
+          </Alert>
+        )}
+
+        {(khaltiData.length > 0 ||
+          bankData.length > 0 ||
+          missingBankData.length > 0) && (
+          <>
+            <Divider sx={{ my: 3 }} />
+
+            <Grid container spacing={2}>
+              {khaltiData.length > 0 && (
+                <>
+                  <Grid item xs={12} sm={6}>
+                    <Button
+                      fullWidth
+                      variant="outlined"
+                      color="primary"
+                      onClick={() =>
+                        exportKhaltiFormat(khaltiData, `khalti-${today}.xlsx`)
+                      }
+                    >
+                      Khalti to Khalti
+                    </Button>
+                  </Grid>
+                  <Grid item xs={12} sm={6}>
+                    <Button
+                      fullWidth
+                      variant="outlined"
+                      color="info"
+                      onClick={() =>
+                        exportKhaltiConnectIPSFormat(
+                          khaltiData,
+                          `khalti-connect-ips-${today}.xlsx`
+                        )
+                      }
+                    >
+                      Connect IPS to Khalti
+                    </Button>
+                  </Grid>
+                </>
+              )}
+
+{bankData.length > 0 && (
+  <>
+    {/* Filter bank data excluding Nabil Bank */}
+    <Grid item xs={12}>
+      <Button
+        fullWidth
+        variant="contained"
+        color="success"
+        onClick={() => {
+          const filteredBankData = bankData.filter(
+            (row) =>
+              row.bankName.toLowerCase() !== "nabil bank ltd." &&
+              row.bankName.toLowerCase() !== "nabil bank"
+          );
+          const dataWithCodes = filteredBankData.map((row) => {
+            const code = bankCodeMap[row.bankName] || row.bankName;
+            return { ...row, bankName: code };
+          });
+          exportToExcel(dataWithCodes, `bank-except-nabil-${today}.xlsx`, true);
+        }}
+      >
+        Connect IPS Bulk (Without Nabil)
+      </Button>
+    </Grid>
+
+    {/* Only show if Nabil Bank data exists */}
+    {bankData.some(
+      (row) =>
+        row.bankName.toLowerCase() === "nabil bank ltd." ||
+        row.bankName.toLowerCase() === "nabil bank"
+    ) && (
+      <Grid item xs={12}>
+        <Button
+          fullWidth
+          variant="contained"
+          color="secondary"
+          onClick={() => {
+            const nabilOnly = bankData.filter(
+              (row) =>
+                row.bankName.toLowerCase() === "nabil bank ltd." ||
+                row.bankName.toLowerCase() === "nabil bank"
+            );
+            const dataWithCodes = nabilOnly.map((row) => {
+              const code = bankCodeMap[row.bankName] || row.bankName;
+              return { ...row, bankName: code };
+            });
+            exportToExcel(dataWithCodes, `nabil-bank-${today}.xlsx`, true);
+          }}
         >
-          Khalti to Khalti
-        </button>
-        <button
-          onClick={() =>
-            exportKhaltiConnectIPSFormat(khaltiData, `khalti-connect-ips-${today}.xlsx`)
-          }
-          style={{ marginRight: "1rem" }}
-        >
-          Connect IPS to Khalti
-        </button>
-      </>
+          Export Nabil Bank Only
+        </Button>
+      </Grid>
     )}
+  </>
+)}
 
-          {bankData.length > 0 && (
-            <button
-              onClick={() => {
-                const bankDataWithCodes = bankData.map((row) => {
-                  const code = bankCodeMap[row.bankName] || row.bankName;
-                  return { ...row, bankName: code };
-                });
-                exportToExcel(bankDataWithCodes, `bank-${today}.xlsx`, true);
-              }}
-              style={{ marginRight: "1rem" }}
-            >
-              Connect IPS Bulk
-            </button>
-          )}
-          {missingBankData.length > 0 && (
-            <button
-              onClick={() =>
-                exportToExcel(missingBankData, `missing-bank-${today}.xlsx`)
-              }
-            >
-              Riders with missing bank details
-            </button>
-          )}
-        </div>
-      )}
 
-      <div style={{ marginTop: "1rem" }}>
-        <button onClick={onClose}>Close</button>
-      </div>
-    </div>
+
+              {missingBankData.length > 0 && (
+                <Grid item xs={12}>
+                  <Button
+                    fullWidth
+                    variant="contained"
+                    color="warning"
+                    onClick={() =>
+                      exportToExcel(missingBankData, `missing-bank-${today}.xlsx`)
+                    }
+                  >
+                    Riders with Missing Bank Details
+                  </Button>
+                </Grid>
+              )}
+            </Grid>
+          </>
+        )}
+      </CardContent>
+
+    </Card>
   );
 }
