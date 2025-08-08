@@ -18,6 +18,7 @@ export default function UploadContractors({ onUploadSuccess }) {
   const [file, setFile] = useState(null);
   const [uploading, setUploading] = useState(false);
   const [message, setMessage] = useState('');
+const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL;
 
   const handleFileChange = (e) => {
     setFile(e.target.files[0]);
@@ -34,7 +35,7 @@ export default function UploadContractors({ onUploadSuccess }) {
     formData.append('file', file);
 
     try {
-      const res = await fetch('http://localhost:3001/contractors/upload', {
+      const res = await fetch(`${backendUrl}/contractors/upload`, {
         method: 'POST',
         body: formData,
       });

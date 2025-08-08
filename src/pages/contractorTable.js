@@ -18,6 +18,7 @@ import AdapterDateFns from '@mui/lab/AdapterDateFns';
 
 export default function Contractors({  onRefetch }) {
     const theme = useTheme();
+const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL;
 
   const [contractors, setContractors] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -76,7 +77,7 @@ const fetchContractors = async () => {
     const startDateStr = startDate ? startDate.toISOString().split('T')[0] : '';
     const endDateStr = endDate ? endDate.toISOString().split('T')[0] : '';
 
-    let url = `http://localhost:3001/contractors/all?page=${page + 1}&limit=${rowsPerPage}&search=${encodeURIComponent(searchText)}&code=${code}`;
+    let url = `${backendUrl}/contractors/all?page=${page + 1}&limit=${rowsPerPage}&search=${encodeURIComponent(searchText)}&code=${code}`;
 
     if (startDateStr) url += `&startDate=${startDateStr}`;
     if (endDateStr) url += `&endDate=${endDateStr}`;
@@ -109,7 +110,7 @@ const handleUpdateRemark = async (index) => {
   if (!contractor) return;
 
   try {
-    const res = await fetch(`http://localhost:3001/contractors/${contractor.contractorId}/remarks/${index}`, {
+    const res = await fetch(`${backendUrl}/contractors/${contractor.contractorId}/remarks/${index}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ remark: editedRemark }),
@@ -147,7 +148,7 @@ const handleAddRemark = async () => {
   if (!contractor || !newRemark.trim() || !remarker.trim()) return;
 
   try {
-    const res = await fetch(`http://localhost:3001/contractors/${contractor.contractorId}/remarks`, {
+    const res = await fetch(`${backendUrl}/contractors/${contractor.contractorId}/remarks`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ text: newRemark, remarker }),
@@ -185,7 +186,7 @@ const handleDeleteRemark = async (index) => {
   if (!window.confirm('Are you sure you want to delete this remark?')) return;
 
   try {
-    const res = await fetch(`http://localhost:3001/contractors/${contractor.contractorId}/remarks/${index}`, {
+    const res = await fetch(`${backendUrl}/contractors/${contractor.contractorId}/remarks/${index}`, {
       method: 'DELETE',
     });
 

@@ -18,6 +18,7 @@ const [editedRemark, setEditedRemark] = useState('');
 const [currentEditIndex, setCurrentEditIndex] = useState(null);
 const [newRemark, setNewRemark] = useState('');
 const [remarker, setRemarker] = useState('Iam');
+const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL;
 
 const fixedOptions = [
   "Call not recieved",
@@ -28,7 +29,7 @@ const fixedOptions = [
     async function fetchContractors() {
       setLoading(true);
       try {
-        const response = await fetch('http://localhost:3001/contractors/all');
+        const response = await fetch(`${backendUrl}/contractors/all`);
         if (!response.ok) {
           throw new Error(`Error: ${response.status}`);
         }
@@ -57,7 +58,7 @@ const handleUpdateRemark = async (index) => {
   if (!contractor) return;
 
   try {
-    const res = await fetch(`http://localhost:3001/contractors/${contractor.contractorId}/remarks/${index}`, {
+    const res = await fetch(`${backendUrl}/contractors/${contractor.contractorId}/remarks/${index}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ remark: editedRemark }),
@@ -95,7 +96,7 @@ const handleAddRemark = async () => {
   if (!contractor || !newRemark.trim() || !remarker.trim()) return;
 
   try {
-    const res = await fetch(`http://localhost:3001/contractors/${contractor.contractorId}/remarks`, {
+    const res = await fetch(`${backendUrl}/contractors/${contractor.contractorId}/remarks`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ text: newRemark, remarker }),
@@ -133,7 +134,7 @@ const handleDeleteRemark = async (index) => {
   if (!window.confirm('Are you sure you want to delete this remark?')) return;
 
   try {
-    const res = await fetch(`http://localhost:3001/contractors/${contractor.contractorId}/remarks/${index}`, {
+    const res = await fetch(`${backendUrl}/contractors/${contractor.contractorId}/remarks/${index}`, {
       method: 'DELETE',
     });
 
@@ -160,7 +161,7 @@ const handleDeleteRemark = async (index) => {
     async function fetchContractors() {
       setLoading(true);
       try {
-        const response = await fetch('http://localhost:3001/contractors/all');
+        const response = await fetch(`${backendUrl}/contractors/all`);
         if (!response.ok) {
           throw new Error(`Error: ${response.status}`);
         }
