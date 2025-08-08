@@ -257,6 +257,8 @@ if (!loggedIn) {
     setLoggedIn(true);
     setLoginError('');
     localStorage.setItem('loggedInUser', JSON.stringify(user)); // ✅ Save user
+    window.location.reload();
+
   } else {
     setLoginError('Invalid code or password');
   }
