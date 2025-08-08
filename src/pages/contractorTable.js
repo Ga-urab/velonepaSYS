@@ -78,7 +78,19 @@ useEffect(() => {
     setLoggedInUser(JSON.parse(savedUser));
   }
 }, []);
-
+const getLoggedInUserCode = () => {
+  if (typeof window !== 'undefined') {
+    const user = localStorage.getItem('loggedInUser');
+    if (user) {
+      try {
+        return JSON.parse(user).code || '';
+      } catch {
+        return '';
+      }
+    }
+  }
+  return '';
+};
 const fetchContractors = async () => {
   setLoading(true);
   try {
@@ -226,7 +238,7 @@ const handleDeleteRemark = async (index) => {
 const openRemarksDialog = (contractor) => {
   setSelectedRemarks(contractor.remarks || []);
   setSelectedContractorName(contractor.fullName);
-  setRemarker(''); // 🔧 Reset remarker to default
+  setRemarker(getLoggedInUserCode());// 🔧 Reset remarker to default
   setNewRemark('');   // 🔧 Reset new remark
   setEditing(false);  // 🔧 Cancel edit
   setEditedRemark('');
@@ -239,7 +251,7 @@ const closeRemarksDialog = () => {
   setDialogOpen(false);
   setSelectedRemarks([]);
   setNewRemark('');    // 🔧 Clean up
-  setRemarker('');  // 🔧 Restore default
+  setRemarker(getLoggedInUserCode());  // 🔧 Restore default
   setEditing(false);
   setEditedRemark('');
   setCurrentEditIndex(null);
