@@ -31,7 +31,19 @@ const [editing, setEditing] = useState(false);
 const [editedRemark, setEditedRemark] = useState('');
 const [currentEditIndex, setCurrentEditIndex] = useState(null);
 const [newRemark, setNewRemark] = useState('');
-const [remarker, setRemarker] = useState('Iam');
+const [remarker, setRemarker] = useState(() => {
+  if (typeof window !== 'undefined') {
+    const user = localStorage.getItem('loggedInUser');
+    if (user) {
+      try {
+        return JSON.parse(user).code; 
+      } catch {
+        return '';
+      }
+    }
+  }
+  return ''; 
+});
 const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
 const fixedOptions = [
   "Call not recieved",
