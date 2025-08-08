@@ -384,7 +384,7 @@ if (!loggedIn) {
 
         </Table>
 <TablePagination
-  rowsPerPageOptions={[5, 10, 25]}
+  rowsPerPageOptions={[5, 10, 25, 50, 100]}
   component="div"
   count={totalContractors}
   rowsPerPage={rowsPerPage}
