@@ -226,7 +226,7 @@ const handleDeleteRemark = async (index) => {
 const openRemarksDialog = (contractor) => {
   setSelectedRemarks(contractor.remarks || []);
   setSelectedContractorName(contractor.fullName);
-  setRemarker('Iam'); // 🔧 Reset remarker to default
+  setRemarker(''); // 🔧 Reset remarker to default
   setNewRemark('');   // 🔧 Reset new remark
   setEditing(false);  // 🔧 Cancel edit
   setEditedRemark('');
@@ -239,7 +239,7 @@ const closeRemarksDialog = () => {
   setDialogOpen(false);
   setSelectedRemarks([]);
   setNewRemark('');    // 🔧 Clean up
-  setRemarker('Iam');  // 🔧 Restore default
+  setRemarker('');  // 🔧 Restore default
   setEditing(false);
   setEditedRemark('');
   setCurrentEditIndex(null);
