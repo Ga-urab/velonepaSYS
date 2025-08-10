@@ -31,6 +31,8 @@ const [editing, setEditing] = useState(false);
 const [editedRemark, setEditedRemark] = useState('');
 const [currentEditIndex, setCurrentEditIndex] = useState(null);
 const [newRemark, setNewRemark] = useState('');
+const [searchInput, setSearchInput] = useState('');
+
 const [remarker, setRemarker] = useState(() => {
   if (typeof window !== 'undefined') {
     const user = localStorage.getItem('loggedInUser');
@@ -310,16 +312,26 @@ if (!loggedIn) {
 <TextField
   label="Search"
   variant="outlined"
-  value={searchText}
-  onChange={(e) => setSearchText(e.target.value)}
+  value={searchInput}
+  onChange={(e) => {
+    const value = e.target.value;
+    setSearchInput(value);
+
+    // If cleared, reset table to full data
+    if (value === '') {
+      setPage(0);
+      setSearchText(''); // triggers full table fetch
+    }
+  }}
   onKeyDown={(e) => {
     if (e.key === 'Enter') {
-      setPage(0); // reset to first page
-      fetchContractors(); // fetch manually
+      setPage(0); 
+      setSearchText(searchInput); // triggers fetch
     }
   }}
   fullWidth
 />
+
 
 <LocalizationProvider dateAdapter={AdapterDateFns}>
   <Box sx={{ display: 'flex', gap: 2, mb: 2, flexWrap: 'wrap' }}>
@@ -381,7 +393,14 @@ if (!loggedIn) {
     return (
       <TableRow key={contractor.contractorId}>
         <TableCell>{contractor.fullName}</TableCell>
-        <TableCell>{contractor.phoneNumber.replace('+977', '')}</TableCell>
+<TableCell>
+  <a
+    href={`tel:${contractor.phoneNumber}`}
+    style={{ color: 'inherit', textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '4px' }}
+  >
+    📞 {contractor.phoneNumber.replace('+977', '')}
+  </a>
+</TableCell>
         <TableCell>{contractor.stage}</TableCell>
         {!isMobile && <TableCell>{contractor.status}</TableCell>}
 
