@@ -12,9 +12,11 @@ import DeleteOutline from '@mui/icons-material/DeleteOutline';
 import CheckCircleOutline from '@mui/icons-material/CheckCircleOutline';
 import CancelOutlined from '@mui/icons-material/CancelOutlined';
 import Stack from '@mui/material/Stack';
-import { LocalizationProvider, DatePicker } from '@mui/lab';
-import AdapterDateFns from '@mui/lab/AdapterDateFns';
-
+import { LocalizationProvider, DatePicker } from '@mui/x-date-pickers';
+import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns';
+import ArrowDropDownIcon from '@mui/icons-material/ArrowDropDown';
+import ArrowDropUpIcon from '@mui/icons-material/ArrowDropUp';
+import { Skeleton } from '@mui/material';
 
 export default function Contractors({  onRefetch }) {
     const theme = useTheme();
@@ -32,7 +34,18 @@ const [editedRemark, setEditedRemark] = useState('');
 const [currentEditIndex, setCurrentEditIndex] = useState(null);
 const [newRemark, setNewRemark] = useState('');
 const [searchInput, setSearchInput] = useState('');
-
+const [sortField, setSortField] = useState('dateAdded');  // default sort field
+const [sortDirection, setSortDirection] = useState('desc'); // default order
+  const allowedSortFieldsFrontend = ['fullName', 'stage', 'status']; // adjust if needed
+const [dateRange, setDateRange] = useState([null, null]); // [startDate, endDate]
+const cellWidths = {
+  fullName: 180,
+  phoneNumber: 140,
+  stage: 120,
+  status: 120,
+  latestRemark: 250,
+  allRemarks: 100,
+};
 const [remarker, setRemarker] = useState(() => {
   if (typeof window !== 'undefined') {
     const user = localStorage.getItem('loggedInUser');
@@ -61,16 +74,29 @@ const users = [
   { name: 'Sushil', code: 'Sushil 001', password: 'Sushil001123@' },
   { name: 'Admin', code: 'admin', password: 'adminpass' },
 ];
+const stageOptions = [
+  'All', 'First trip','Photo check', 'Logging in to Pro'
+  // add your actual stage values here
+];
+
+const partnershipTermOptions = [
+  'All', 'Sushil 001', 'Bishal 002', 'Facebookworkterm', 'VelonepaTest', 'on Staff'
+  // add your actual partnership terms here
+];
 const [loggedIn, setLoggedIn] = useState(false);
 const [loginData, setLoginData] = useState({ code: '', password: '' });
 const [loginError, setLoginError] = useState('');
 const [loggedInUser, setLoggedInUser] = useState(null);
 const [startDate, setStartDate] = useState(null); // Date | null
 const [endDate, setEndDate] = useState(null);     // Date | null
+const [stageFilter, setStageFilter] = useState('');
+const [dateSortOrder, setDateSortOrder] = useState('desc'); // 'asc' or 'desc'
+const [partnershipTermFilter, setPartnershipTermFilter] = useState('');
 
 useEffect(() => {
   fetchContractors();
-}, [page, rowsPerPage, searchText, startDate, endDate]);
+}, [page, rowsPerPage, searchText, startDate, endDate, stageFilter, partnershipTermFilter, dateSortOrder]);
+
 
 
 useEffect(() => {
@@ -99,7 +125,6 @@ const fetchContractors = async () => {
     const savedUser = JSON.parse(localStorage.getItem('loggedInUser'));
     const code = savedUser?.code || '';
 
-    // Format dates to yyyy-MM-dd (ISO without time)
     const startDateStr = startDate ? startDate.toISOString().split('T')[0] : '';
     const endDateStr = endDate ? endDate.toISOString().split('T')[0] : '';
 
@@ -107,6 +132,12 @@ const fetchContractors = async () => {
 
     if (startDateStr) url += `&startDate=${startDateStr}`;
     if (endDateStr) url += `&endDate=${endDateStr}`;
+
+    if (stageFilter) url += `&stage=${encodeURIComponent(stageFilter)}`;
+    if (partnershipTermFilter) url += `&partnershipTerm=${encodeURIComponent(partnershipTermFilter)}`;
+
+
+    if (dateSortOrder) url += `&sortOrder=${encodeURIComponent(dateSortOrder)}`;
 
     const response = await fetch(url);
     if (!response.ok) throw new Error(`Error: ${response.status}`);
@@ -121,8 +152,37 @@ const fetchContractors = async () => {
   }
 };
 
+const handleSortChange = (field) => {
+  if (!allowedSortFieldsFrontend.includes(field)) return;
 
+  if (sortField === field) {
+    // toggle sort direction
+    setSortDirection((prev) => (prev === 'asc' ? 'desc' : 'asc'));
+  } else {
+    setSortField(field);
+    setSortDirection('asc'); // default new field to ascending
+  }
+  setPage(0); // reset to first page on sort change
+};
 
+const renderSortIcon = (field) => {
+  if (sortField !== field) return null;
+  return sortDirection === 'asc' ? (
+    <ArrowDropUpIcon fontSize="small" />
+  ) : (
+    <ArrowDropDownIcon fontSize="small" />
+  );
+};
+
+const handleStageChange = (event, newValue) => {
+  setStageFilter(newValue === 'All' ? '' : newValue);
+  setPage(0);
+};
+
+const handlePartnershipTermChange = (event, newValue) => {
+  setPartnershipTermFilter(newValue === 'All' ? '' : newValue);
+  setPage(0);
+};
 const startEditing = (index, currentText) => {
   setEditing(true);
 const textOnly = typeof currentText === 'string' ? currentText : currentText.text;
@@ -200,7 +260,12 @@ const handleAddRemark = async () => {
   }
 };
 
-
+const handleSearchClick = () => {
+  setStartDate(dateRange[0]);
+  setEndDate(dateRange[1]);
+  setPage(0);
+  fetchContractors();
+};
 
 
 
@@ -300,15 +365,148 @@ if (!loggedIn) {
 
 
 
-  if (loading) return <CircularProgress sx={{ display: 'block', mx: 'auto', mt: 4 }} />;
   if (error) return <Typography color="error">Failed to load contractors: {error}</Typography>;
 
   return (
   <>
-      <TableContainer component={Paper} sx={{ maxWidth: '95%', margin: 'auto', mt: 4 }}>
+      <TableContainer component={Paper} sx={{ maxWidth: '95%', margin: 'auto', mt: 4, minHeigt: 400 }}>
         <Typography variant="h6" sx={{ my: 2, textAlign: 'center' }}>
           Contractors List
         </Typography>
+    <TableHead>
+  <Box
+    component="div"
+    sx={{
+      display: 'flex',
+      flexDirection: { xs: 'column', sm: 'row' }, // vertical on xs, horizontal on sm+
+      gap: { xs: 2, sm: 1.5 },                    // bigger gap vertically, smaller horizontally
+      mb: 2,
+      alignItems: { xs: 'stretch', sm: 'center' }, // stretch inputs full width on mobile, center align on desktop
+      justifyContent: { xs: 'center', sm: 'flex-start' },
+      px: { xs: 1, sm: 0 },
+    }}
+  >
+    <Autocomplete
+      options={stageOptions}
+      value={stageFilter || 'All'}
+      onChange={handleStageChange}
+      disableClearable
+      clearOnBlur={false}
+      sx={{
+        minWidth: { xs: '100%', sm: '160px' },  // full width on mobile, fixed on desktop
+        flexGrow: 0,
+        maxWidth: { xs: '100%', sm: 'auto' },
+      }}
+      renderInput={(params) => (
+        <TextField
+          {...params}
+          label="Filter by Stage"
+          size="small"
+          variant="outlined"
+          inputProps={{
+            ...params.inputProps,
+            autoComplete: 'off',
+          }}
+        />
+      )}
+    />
+
+    {!isMobile && (
+      <Autocomplete
+        options={partnershipTermOptions}
+        value={partnershipTermFilter || 'All'}
+        onChange={handlePartnershipTermChange}
+        disableClearable
+        clearOnBlur={false}
+        sx={{
+          minWidth: { xs: '100%', sm: '180px' },
+          flexGrow: 0,
+          maxWidth: { xs: '100%', sm: 'auto' },
+        }}
+        renderInput={(params) => (
+          <TextField
+            {...params}
+            label="Filter by Partnership Term"
+            size="small"
+            variant="outlined"
+            inputProps={{
+              ...params.inputProps,
+              autoComplete: 'off',
+            }}
+          />
+        )}
+      />
+    )}
+
+    <Button
+      variant="outlined"
+      size="small"
+      sx={{
+        flexShrink: 0,
+        whiteSpace: 'nowrap',
+        mt: { xs: 2, sm: 0 },  // vertical margin to separate button from inputs on mobile
+        width: { xs: '100%', sm: 'auto' }, // full width button on mobile for easier tap
+      }}
+      onClick={() => {
+        setDateSortOrder((prev) => (prev === 'asc' ? 'desc' : 'asc'));
+        setPage(0);
+      }}
+    >
+      Sort Date: {dateSortOrder === 'asc' ? 'Oldest First' : 'Newest First'}
+    </Button>
+
+    <LocalizationProvider dateAdapter={AdapterDateFns}>
+      <Box
+        sx={{
+          display: 'flex',
+          flexDirection: { xs: 'column', sm: 'row' }, // stack date pickers vertically on mobile
+          gap: { xs: 2, sm: 1 },
+          alignItems: 'center',
+          flexGrow: 0,
+          maxWidth: { xs: '100%', sm: 'auto' },
+          mt: { xs: 2, sm: 0 },
+          width: '100%',
+        }}
+      >
+        <DatePicker
+          label="Start Date"
+          value={startDate}
+          onChange={setStartDate}
+          renderInput={(params) => <TextField {...params} size="small" fullWidth />}
+          maxDate={endDate || undefined}
+        />
+
+        <DatePicker
+          label="End Date"
+          value={endDate}
+          onChange={setEndDate}
+          renderInput={(params) => <TextField {...params} size="small" fullWidth />}
+          minDate={startDate || undefined}
+        />
+
+        <Button
+          variant="outlined"
+          size="small"
+          onClick={() => {
+            setStartDate(null);
+            setEndDate(null);
+            setPage(0);
+          }}
+          sx={{
+            flexShrink: 0,
+            mt: { xs: 2, sm: 0 },
+            width: { xs: '100%', sm: 'auto' }, // full width clear button on mobile
+          }}
+        >
+          Clear Dates
+        </Button>
+      </Box>
+    </LocalizationProvider>
+  </Box>
+</TableHead>
+
+
+
 <TextField
   label="Search"
   variant="outlined"
@@ -333,42 +531,7 @@ if (!loggedIn) {
 />
 
 
-<LocalizationProvider dateAdapter={AdapterDateFns}>
-  <Box sx={{ display: 'flex', gap: 2, mb: 2, flexWrap: 'wrap' }}>
-    <DatePicker
-      label="Start Date"
-      value={startDate}
-      onChange={(newValue) => {
-        setStartDate(newValue);
-        setPage(0); // Reset pagination on filter change
-      }}
-      renderInput={(params) => <TextField {...params} size="small" />}
-      maxDate={endDate || undefined}
-      clearable
-    />
-    <DatePicker
-      label="End Date"
-      value={endDate}
-      onChange={(newValue) => {
-        setEndDate(newValue);
-        setPage(0);
-      }}
-      renderInput={(params) => <TextField {...params} size="small" />}
-      minDate={startDate || undefined}
-      clearable
-    />
-    <Button
-      variant="outlined"
-      onClick={() => {
-        setStartDate(null);
-        setEndDate(null);
-        setPage(0);
-      }}
-    >
-      Clear Dates
-    </Button>
-  </Box>
-</LocalizationProvider>
+
 
 
         <Table aria-label="contractors table" size="small">
@@ -383,8 +546,19 @@ if (!loggedIn) {
   </TableRow>
 </TableHead>
 
-  <TableBody>
-{contractors.map((contractor) => {
+<TableBody sx={{ minHeight: 320 }}>
+  {loading
+    ? Array.from(new Array(rowsPerPage)).map((_, idx) => (
+        <TableRow key={idx}>
+          <TableCell><Skeleton variant="text" /></TableCell>
+          <TableCell><Skeleton variant="text" /></TableCell>
+          <TableCell><Skeleton variant="text" /></TableCell>
+          {!isMobile && <TableCell><Skeleton variant="text" /></TableCell>}
+          <TableCell><Skeleton variant="text" /></TableCell>
+          {!isMobile && <TableCell><Skeleton variant="text" /></TableCell>}
+        </TableRow>
+      ))
+    :contractors.map((contractor) => {
     const latestRemarkObj = contractor.remarks?.[contractor.remarks.length - 1];
     const latestRemark = latestRemarkObj
       ? `${latestRemarkObj.text} (${latestRemarkObj.remarker})`
