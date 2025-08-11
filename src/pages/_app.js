@@ -4,9 +4,12 @@ import Head from "next/head"
 import { ThemeProvider, CssBaseline } from "@mui/material"
 import theme from "../styles/theme" // make sure this path is correct
 import { AuthProvider } from "../hooks/useContext"
+import TopProgressBar from "../components/ui/progressBar"
 function MyApp({ Component, pageProps }) {
   return (
     <AuthProvider>
+            <TopProgressBar />
+
     <ThemeProvider theme={theme}>
       <Head>
         <title></title>

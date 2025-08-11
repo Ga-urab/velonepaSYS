@@ -34,7 +34,7 @@ export default function StagePieChartPage() {
   }
 
   return (
-    <Card sx={{ maxWidth: 800, margin: "auto", mt: 5, p: 2 }}>
+    <Card sx={{ minWidth: 800,minHeight: 600, margin: "auto", mt: 5, p: 2 }}>
       <CardContent>
         <Typography variant="h5" gutterBottom>
           Contractor Stage Distribution
@@ -62,7 +62,7 @@ export default function StagePieChartPage() {
             <Legend />
           </PieChart>
         </ResponsiveContainer>
-      </CardContent>
+       </CardContent>
     </Card>
   );
 }
