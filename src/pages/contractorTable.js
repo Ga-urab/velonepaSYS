@@ -17,14 +17,19 @@ import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns';
 import ArrowDropDownIcon from '@mui/icons-material/ArrowDropDown';
 import ArrowDropUpIcon from '@mui/icons-material/ArrowDropUp';
 import { Skeleton } from '@mui/material';
+import { useAuth } from '../hooks/useContext';
+import { SysNavigation } from '../components/sysNavigation';
+import { useRouter } from "next/router";
 
 export default function Contractors({  onRefetch }) {
     const theme = useTheme();
 const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL;
-
+  const { isLoggedIn, isAdmin, userCode, isDev, isAuthChecked} = useAuth();
+console.log(isAdmin,"admin")
   const [contractors, setContractors] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
+  const router = useRouter();
 
   const [selectedRemarks, setSelectedRemarks] = useState([]);
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -83,6 +88,15 @@ const partnershipTermOptions = [
   'All', 'Sushil 001', 'Bishal 002', 'Facebookworkterm', 'VelonepaTest', 'on Staff'
   // add your actual partnership terms here
 ];
+
+const remarksOptions = [
+  'All',
+  'with',
+  'without',
+  // Replace with actual remark values
+];
+const [remarksFilter, setRemarksFilter] = useState('');
+
 const [loggedIn, setLoggedIn] = useState(false);
 const [loginData, setLoginData] = useState({ code: '', password: '' });
 const [loginError, setLoginError] = useState('');
@@ -92,13 +106,19 @@ const [endDate, setEndDate] = useState(null);     // Date | null
 const [stageFilter, setStageFilter] = useState('');
 const [dateSortOrder, setDateSortOrder] = useState('desc'); // 'asc' or 'desc'
 const [partnershipTermFilter, setPartnershipTermFilter] = useState('');
-
+let selectedStatus = "";
 useEffect(() => {
   fetchContractors();
-}, [page, rowsPerPage, searchText, startDate, endDate, stageFilter, partnershipTermFilter, dateSortOrder]);
+}, [page, rowsPerPage, searchText, startDate, endDate, stageFilter, partnershipTermFilter, dateSortOrder, remarksFilter]);
 
 
-
+  useEffect(() => {
+    if (isAuthChecked) {
+      if (!isLoggedIn || (!isAdmin && !isDev)) {
+        router.replace("/login");
+      }
+    }
+  }, [isLoggedIn, isAdmin, isDev, isAuthChecked, router]);
 useEffect(() => {
   const savedUser = localStorage.getItem('loggedInUser');
   if (savedUser) {
@@ -125,8 +145,15 @@ const fetchContractors = async () => {
     const savedUser = JSON.parse(localStorage.getItem('loggedInUser'));
     const code = savedUser?.code || '';
 
-    const startDateStr = startDate ? startDate.toISOString().split('T')[0] : '';
-    const endDateStr = endDate ? endDate.toISOString().split('T')[0] : '';
+const formatDateLocal = (date) => {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+};
+
+const startDateStr = startDate ? formatDateLocal(startDate) : '';
+const endDateStr = endDate ? formatDateLocal(endDate) : '';
 
     let url = `${backendUrl}/contractors/all?page=${page + 1}&limit=${rowsPerPage}&search=${encodeURIComponent(searchText)}&code=${code}`;
 
@@ -135,6 +162,7 @@ const fetchContractors = async () => {
 
     if (stageFilter) url += `&stage=${encodeURIComponent(stageFilter)}`;
     if (partnershipTermFilter) url += `&partnershipTerm=${encodeURIComponent(partnershipTermFilter)}`;
+    if (remarksFilter && remarksFilter !== 'All') url += `&remarksFilter=${encodeURIComponent(remarksFilter)}`;
 
 
     if (dateSortOrder) url += `&sortOrder=${encodeURIComponent(dateSortOrder)}`;
@@ -152,26 +180,10 @@ const fetchContractors = async () => {
   }
 };
 
-const handleSortChange = (field) => {
-  if (!allowedSortFieldsFrontend.includes(field)) return;
 
-  if (sortField === field) {
-    // toggle sort direction
-    setSortDirection((prev) => (prev === 'asc' ? 'desc' : 'asc'));
-  } else {
-    setSortField(field);
-    setSortDirection('asc'); // default new field to ascending
-  }
-  setPage(0); // reset to first page on sort change
-};
-
-const renderSortIcon = (field) => {
-  if (sortField !== field) return null;
-  return sortDirection === 'asc' ? (
-    <ArrowDropUpIcon fontSize="small" />
-  ) : (
-    <ArrowDropDownIcon fontSize="small" />
-  );
+const handleRemarksChange = (event, newValue) => {
+  setRemarksFilter(newValue);
+  setPage(0);
 };
 
 const handleStageChange = (event, newValue) => {
@@ -323,45 +335,7 @@ const closeRemarksDialog = () => {
   setEditedRemark('');
   setCurrentEditIndex(null);
 };
-if (!loggedIn) {
-  return (
-    <Box display="flex" flexDirection="column" alignItems="center" justifyContent="center" minHeight="100vh" gap={2}>
-      <Typography variant="h5">Login</Typography>
-      <TextField
-        label="User Code"
-        value={loginData.code}
-        onChange={(e) => setLoginData({ ...loginData, code: e.target.value })}
-      />
-      <TextField
-        label="Password"
-        type="password"
-        value={loginData.password}
-        onChange={(e) => setLoginData({ ...loginData, password: e.target.value })}
-      />
-      <Button
-        variant="contained"
- onClick={() => {
-  const user = users.find(
-    (u) => u.code === loginData.code && u.password === loginData.password
-  );
-  if (user) {
-    setLoggedIn(true);
-    setLoginError('');
-    localStorage.setItem('loggedInUser', JSON.stringify(user)); // ✅ Save user
-    window.location.reload();
 
-  } else {
-    setLoginError('Invalid code or password');
-  }
-}}
-
-      >
-        Login
-      </Button>
-      {loginError && <Typography color="error">{loginError}</Typography>}
-    </Box>
-  );
-}
 
 
 
@@ -369,12 +343,14 @@ if (!loggedIn) {
 
   return (
   <>
-      <TableContainer component={Paper} sx={{ maxWidth: '95%', margin: 'auto', mt: 4, minHeigt: 400 }}>
-        <Typography variant="h6" sx={{ my: 2, textAlign: 'center' }}>
+ {isAdmin && <SysNavigation/>}
+      <TableContainer component={Paper} sx={{ maxWidth: '95%', margin: 'auto', mt: 7, minHeigt: 400 }}>
+  {isAdmin  &&       <Typography variant="h6" sx={{ my: 2, textAlign: 'center' }}>
+        </Typography>}
+{!isAdmin &&<Typography variant="h6" sx={{ my: 2, textAlign: 'center' }}>
           Contractors List
-        </Typography>
-    <TableHead>
-  <Box
+        </Typography>}
+ <Box
     component="div"
     sx={{
       display: 'flex',
@@ -411,7 +387,7 @@ if (!loggedIn) {
       )}
     />
 
-    {!isMobile && (
+    {isAdmin && (
       <Autocomplete
         options={partnershipTermOptions}
         value={partnershipTermFilter || 'All'}
@@ -437,6 +413,30 @@ if (!loggedIn) {
         )}
       />
     )}
+<Autocomplete
+  options={remarksOptions}
+  value={remarksFilter || 'All'}
+  onChange={handleRemarksChange}
+  disableClearable
+  clearOnBlur={false}
+  sx={{
+    minWidth: { xs: '100%', sm: '180px' },
+    flexGrow: 0,
+    maxWidth: { xs: '100%', sm: 'auto' },
+  }}
+  renderInput={(params) => (
+    <TextField
+      {...params}
+      label="Filter by Remarks"
+      size="small"
+      variant="outlined"
+      inputProps={{
+        ...params.inputProps,
+        autoComplete: 'off',
+      }}
+    />
+  )}
+/>
 
     <Button
       variant="outlined"
@@ -503,8 +503,6 @@ if (!loggedIn) {
       </Box>
     </LocalizationProvider>
   </Box>
-</TableHead>
-
 
 
 <TextField

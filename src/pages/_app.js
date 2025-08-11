@@ -3,9 +3,10 @@ import React from "react"
 import Head from "next/head"
 import { ThemeProvider, CssBaseline } from "@mui/material"
 import theme from "../styles/theme" // make sure this path is correct
-
+import { AuthProvider } from "../hooks/useContext"
 function MyApp({ Component, pageProps }) {
   return (
+    <AuthProvider>
     <ThemeProvider theme={theme}>
       <Head>
         <title></title>
@@ -28,6 +29,7 @@ function MyApp({ Component, pageProps }) {
         <Component {...pageProps} />
       </div>
     </ThemeProvider>
+    </AuthProvider>
   )
 }
 
