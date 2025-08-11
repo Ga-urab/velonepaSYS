@@ -112,13 +112,14 @@ useEffect(() => {
 }, [page, rowsPerPage, searchText, startDate, endDate, stageFilter, partnershipTermFilter, dateSortOrder, remarksFilter]);
 
 
-  useEffect(() => {
-    if (isAuthChecked) {
-      if (!isLoggedIn || (!isAdmin && !isDev)) {
-        router.replace("/login");
-      }
+useEffect(() => {
+  if (isAuthChecked) {
+    if (!isLoggedIn) {
+      router.replace("/login");
     }
-  }, [isLoggedIn, isAdmin, isDev, isAuthChecked, router]);
+  }
+}, [isLoggedIn, isAuthChecked, router]);
+
 useEffect(() => {
   const savedUser = localStorage.getItem('loggedInUser');
   if (savedUser) {
