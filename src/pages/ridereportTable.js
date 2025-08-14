@@ -278,8 +278,8 @@ export default function RideReportTable() {
                     <TableCell>{displayValue(r._id)}</TableCell>
                     {!isMobile && <TableCell>{displayValue(r.status)}</TableCell>}
                     <TableCell>{displayValue(r.orderCode)}</TableCell>
-                    {!isMobile && <TableCell>{displayValue(r.driver)}</TableCell>}
-                    {!isMobile && <TableCell>{displayValue(r.vehicle)}</TableCell>}
+                    {!isMobile && <TableCell>{displayValue(r.driver2)}</TableCell>}
+                    {!isMobile && <TableCell>{displayValue(r.vehicle2)}</TableCell>}
                     <TableCell>{displayValue(r.pickupDate)}</TableCell>
                     <TableCell>{displayValue(r.completionDate)}</TableCell>
                     {!isMobile && <TableCell>{displayValue(r.address)}</TableCell>}

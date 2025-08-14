@@ -117,7 +117,7 @@ export default function ContractorsRegistrationLineChart() {
           disabled={page <= 1}
           onClick={() => setPage((p) => Math.max(p - 1, 1))}
         >
-          Previous 5 Days
+          Next 5 Days
         </Button>
         <Typography variant="body1" sx={{ alignSelf: "center" }}>
           Page {page}
@@ -126,7 +126,7 @@ export default function ContractorsRegistrationLineChart() {
           variant="contained"
           onClick={() => setPage((p) => p + 1)}
         >
-          Next 5 Days
+          Previous 5 Days
         </Button>
       </Stack>
     </Card>

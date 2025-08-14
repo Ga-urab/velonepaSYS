@@ -338,7 +338,57 @@ const closeRemarksDialog = () => {
 };
 
 
+const downloadContractorsCSV = async () => {
+  try {
+    // Fetch all contractors ignoring pagination
+    const savedUser = JSON.parse(localStorage.getItem('loggedInUser'));
+    const code = savedUser?.code || '';
+    const url = `${backendUrl}/contractors/all?page=1&limit=999999&code=${code}`;
 
+    const response = await fetch(url);
+    if (!response.ok) throw new Error(`Error: ${response.status}`);
+    const json = await response.json();
+    const allContractors = json.data;
+
+    if (!allContractors || allContractors.length === 0) return;
+
+    // Build CSV header
+    const baseHeaders = ['Full Name', 'Phone Number', 'Stage', 'Status'];
+    const maxRemarks = Math.max(...allContractors.map(c => c.remarks?.length || 0));
+    const remarkHeaders = Array.from({ length: maxRemarks }, (_, i) => `Remark${i + 1}`);
+    const headers = [...baseHeaders, ...remarkHeaders];
+
+    // Build CSV rows
+    const rows = allContractors.map(c => {
+      const remarks = c.remarks?.map(r => `${r.text} (${r.remarker})`) || [];
+      while (remarks.length < maxRemarks) remarks.push('');
+      return [
+        c.fullName,
+        c.phoneNumber,
+        c.stage,
+        c.status || '',
+        ...remarks
+      ];
+    });
+
+    // Convert to CSV string
+    const csvContent = [
+      headers.join(';'),
+      ...rows.map(r => r.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(';'))
+    ].join('\n');
+
+    // Download CSV
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.setAttribute('download', 'contractors.csv');
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  } catch (err) {
+    console.error('Failed to download CSV:', err);
+  }
+};
 
   if (error) return <Typography color="error">Failed to load contractors: {error}</Typography>;
 
@@ -530,7 +580,9 @@ const closeRemarksDialog = () => {
 />
 
 
-
+<Button variant="contained" onClick={downloadContractorsCSV} sx={{ mb: 2 }}>
+  Download CSV
+</Button>
 
 
         <Table aria-label="contractors table" size="small">
