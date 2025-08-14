@@ -341,14 +341,13 @@ const closeRemarksDialog = () => {
 const downloadContractorsCSV = async () => {
   try {
     // Fetch all contractors ignoring pagination
-    const savedUser = JSON.parse(localStorage.getItem('loggedInUser'));
-    const code = savedUser?.code || '';
-    const url = `${backendUrl}/contractors/all?page=1&limit=999999&code=${code}`;
+    
+const url = `${backendUrl}/contractors/all-data`;
 
     const response = await fetch(url);
     if (!response.ok) throw new Error(`Error: ${response.status}`);
-    const json = await response.json();
-    const allContractors = json.data;
+const allContractors = await response.json();
+
 
     if (!allContractors || allContractors.length === 0) return;
 
