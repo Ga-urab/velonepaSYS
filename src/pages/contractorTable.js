@@ -85,7 +85,7 @@ const stageOptions = [
 ];
 
 const partnershipTermOptions = [
-  'All', 'Sushil 001', 'Bishal 002', 'Facebookworkterm', 'VelonepaTest', 'on Staff'
+  'All', 'Sushil 001', 'Bishal 002', 'Facebookworkterm', 'VelonepaTest', 'on Staff', "Yango Organic"
   // add your actual partnership terms here
 ];
 
