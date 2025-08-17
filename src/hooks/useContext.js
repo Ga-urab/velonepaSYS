@@ -7,6 +7,7 @@ export const AuthProvider = ({ children }) => {
   const [isAdmin, setIsAdmin] = useState(false);
   const [isDev, setIsDev] = useState(false);
   const [userCode, setUserCode] = useState('');
+  const [isOfficial, setIsOfficial] = useState('');
   const [isAuthChecked, setIsAuthChecked] = useState(false);
 
   useEffect(() => {
@@ -24,6 +25,7 @@ export const AuthProvider = ({ children }) => {
           setUserCode(parsedUser.code);
           setIsAdmin(parsedUser.code === 'admin');
           setIsDev(parsedUser.code === 'gaurab');
+          setIsOfficial(parsedUser.code === "customerService");
         }
       } catch {
         // invalid JSON or error parsing, do nothing
@@ -44,6 +46,7 @@ export const AuthProvider = ({ children }) => {
         userCode,
         setUserCode,
         isAuthChecked,
+        isOfficial,
       }}
     >
       {children}

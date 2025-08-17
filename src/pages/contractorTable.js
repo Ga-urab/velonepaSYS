@@ -24,7 +24,7 @@ import { useRouter } from "next/router";
 export default function Contractors({  onRefetch }) {
     const theme = useTheme();
 const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL;
-  const { isLoggedIn, isAdmin, userCode, isDev, isAuthChecked} = useAuth();
+  const { isLoggedIn, isAdmin, userCode, isDev, isAuthChecked, isOfficial} = useAuth();
 console.log(isAdmin,"admin")
   const [contractors, setContractors] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -438,7 +438,7 @@ const allContractors = await response.json();
       )}
     />
 
-    {isAdmin && (
+    {(isAdmin || isOfficial) &&(
       <Autocomplete
         options={partnershipTermOptions}
         value={partnershipTermFilter || 'All'}
