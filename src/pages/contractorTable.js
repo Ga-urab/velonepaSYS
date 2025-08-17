@@ -78,6 +78,7 @@ const users = [
   { name: 'Bishal', code: 'Bishal 002', password: '002Bishal@321' },
   { name: 'Sushil', code: 'Sushil 001', password: 'Sushil001123@' },
   { name: 'Admin', code: 'admin', password: 'adminpass' },
+  { name: 'Customer Service', code: 'customerService', password: 'service@customer' },
 ];
 const stageOptions = [
   'All', 'First trip','Photo check', 'Logging in to Pro'

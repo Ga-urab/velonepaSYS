@@ -18,6 +18,8 @@ const users = [
   { name: 'Sushil', code: 'Sushil 001', password: 'Sushil001123@' },
   { name: 'Admin', code: 'admin', password: 'adminpass' },
   { name: 'Gaurab', code: 'gaurab', password: 'devpass' },
+    { name: 'Customer Service', code: 'customerService', password: 'service@customer' },
+
 ];
 
 export default function LoginPage() {
