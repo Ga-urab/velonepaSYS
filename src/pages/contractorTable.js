@@ -580,9 +580,9 @@ const allContractors = await response.json();
 />
 
 
-<Button variant="contained" onClick={downloadContractorsCSV} sx={{ mb: 2 }}>
+{isAdmin && <Button variant="contained" onClick={downloadContractorsCSV} sx={{ mb: 2 }}>
   Download CSV
-</Button>
+</Button>}
 
 
         <Table aria-label="contractors table" size="small">
