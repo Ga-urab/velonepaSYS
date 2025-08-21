@@ -81,7 +81,7 @@ const users = [
   { name: 'Customer Service', code: 'customerService', password: 'service@customer' },
 ];
 const stageOptions = [
-  'All', 'First trip','Photo check', 'Logging in to Pro', "converted"
+  'All', 'First trip','Photo check', 'Logging in to Pro'
   // add your actual stage values here
 ];
 
