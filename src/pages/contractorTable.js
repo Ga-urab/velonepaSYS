@@ -353,7 +353,7 @@ const allContractors = await response.json();
     if (!allContractors || allContractors.length === 0) return;
 
     // Build CSV header
-    const baseHeaders = ['Full Name', 'Phone Number', 'Stage', 'Status'];
+    const baseHeaders = ['Full Name', 'Phone Number', 'Stage', 'Vehicle'];
     const maxRemarks = Math.max(...allContractors.map(c => c.remarks?.length || 0));
     const remarkHeaders = Array.from({ length: maxRemarks }, (_, i) => `Remark${i + 1}`);
     const headers = [...baseHeaders, ...remarkHeaders];
@@ -366,7 +366,7 @@ const allContractors = await response.json();
         c.fullName,
         c.phoneNumber,
         c.stage,
-        c.status || '',
+        c.vehicle || '',
         ...remarks
       ];
     });
@@ -591,7 +591,7 @@ const allContractors = await response.json();
     <TableCell>Full Name</TableCell>
     <TableCell>Phone Number</TableCell>
     <TableCell>Stage</TableCell>
-    {!isMobile && <TableCell>Status</TableCell>}
+    {!isMobile && <TableCell>Vehicle</TableCell>}
     <TableCell>Latest Remark</TableCell>
     {!isMobile && <TableCell>All Remarks</TableCell>}
   </TableRow>
@@ -627,7 +627,7 @@ const allContractors = await response.json();
   </a>
 </TableCell>
         <TableCell>{contractor.stage}</TableCell>
-        {!isMobile && <TableCell>{contractor.status}</TableCell>}
+        {!isMobile && <TableCell>{contractor.vehicle}</TableCell>}
 
         {/* Make latest remark cell clickable on mobile */}
         <TableCell
