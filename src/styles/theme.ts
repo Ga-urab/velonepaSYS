@@ -15,6 +15,7 @@ const theme = createTheme({
       main: 'hsl(217.2, 32.6%, 17.5%)',
       contrastText: 'hsl(210, 40%, 98%)',
     },
+    
     text: {
       primary: 'hsl(210, 40%, 98%)',
       secondary: 'hsl(215, 20.2%, 65.1%)',
