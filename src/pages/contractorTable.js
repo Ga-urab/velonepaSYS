@@ -69,6 +69,7 @@ const fixedOptions = [
   "Call not recieved",
   "Moved to Next Step",
   "Not Intrested anymore",
+  "Will start soon"
 ];
 const [page, setPage] = useState(0);
 const [rowsPerPage, setRowsPerPage] = useState(10);

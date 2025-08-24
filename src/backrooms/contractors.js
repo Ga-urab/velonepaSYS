@@ -24,6 +24,7 @@ const fixedOptions = [
   "Call not recieved",
   "Moved to Next Step",
   "Not Intrested anymore",
+  "Will start soon"
 ];
   useEffect(() => {
     async function fetchContractors() {
