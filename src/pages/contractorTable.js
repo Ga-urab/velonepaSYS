@@ -583,21 +583,7 @@ const allContractors = await response.json();
         >
           Clear Filters
         </Button>
-        <Button
-      variant="outlined"
-      size="small"
-      onClick={() => {
-        localStorage.clear();
-        router.push("/login");
-      }}
-      sx={{
-        flexShrink: 0,
-        mt: { xs: 2, sm: 0 },
-        width: { xs: "100%", sm: "auto" }, // full width clear button on mobile
-      }}
-    >
-      Logout
-    </Button>
+      
       </Box>
     </LocalizationProvider>
   </Box>
