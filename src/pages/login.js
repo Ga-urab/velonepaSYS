@@ -14,11 +14,13 @@ import { useAuth } from '../hooks/useContext';
 import { useRouter } from 'next/router';
 
 const users = [
-  { name: 'Bishal', code: 'Bishal 002', password: '002Bishal@321' },
-  { name: 'Sushil', code: 'Sushil 001', password: 'Sushil001123@' },
-  { name: 'Admin', code: 'admin', password: 'adminpass' },
-  { name: 'Gaurab', code: 'gaurab', password: 'devpass' },
+  { name: 'Bishal Scout', code: 'Bishal 002', password: '002Bishal@321' },
+  { name: 'Sushil Scout', code: 'Sushil 001', password: 'Sushil001123@' },
+  { name: 'Bimal Ad', code: 'admin', password: 'adminpass' },
+  { name: 'Gaurab Dev', code: 'dev', password: 'devpass' },
     { name: 'Customer Service', code: 'customerService', password: 'service@customer' },
+        { name: 'Bhawana CS', code: 'customerService', password: 'csBhawana111' },
+
 
 ];
 

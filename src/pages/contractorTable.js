@@ -98,7 +98,7 @@ const remarksOptions = [
   // Replace with actual remark values
 ];
 const [remarksFilter, setRemarksFilter] = useState('');
-
+const [remarksText, setRemarksText] = useState('');
 const [loggedIn, setLoggedIn] = useState(false);
 const [loginData, setLoginData] = useState({ code: '', password: '' });
 const [loginError, setLoginError] = useState('');
@@ -111,7 +111,18 @@ const [partnershipTermFilter, setPartnershipTermFilter] = useState('');
 let selectedStatus = "";
 useEffect(() => {
   fetchContractors();
-}, [page, rowsPerPage, searchText, startDate, endDate, stageFilter, partnershipTermFilter, dateSortOrder, remarksFilter]);
+}, [
+  page,
+  rowsPerPage,
+  searchText,
+  startDate,
+  endDate,
+  stageFilter,
+  partnershipTermFilter,
+  dateSortOrder,
+  remarksFilter,
+  remarksText, 
+]);
 
 
 useEffect(() => {
@@ -168,6 +179,9 @@ const endDateStr = endDate ? formatDateLocal(endDate) : '';
     if (remarksFilter && remarksFilter !== 'All') url += `&remarksFilter=${encodeURIComponent(remarksFilter)}`;
 
 
+if (remarksText) {
+  url += `&remarksContains=${encodeURIComponent(remarksText)}`;
+}
     if (dateSortOrder) url += `&sortOrder=${encodeURIComponent(dateSortOrder)}`;
 
     const response = await fetch(url);
@@ -395,7 +409,7 @@ const allContractors = await response.json();
 
   return (
   <>
- {isAdmin && <SysNavigation/>}
+ <SysNavigation/>
       <TableContainer component={Paper} sx={{ maxWidth: '95%', margin: 'auto', mt: 7, minHeigt: 400 }}>
   {isAdmin  &&       <Typography variant="h6" sx={{ my: 2, textAlign: 'center' }}>
         </Typography>}
@@ -489,7 +503,23 @@ const allContractors = await response.json();
     />
   )}
 />
-
+ <Autocomplete
+    options={fixedOptions}
+    value={remarksText || ''}
+    onChange={(e, value) => setRemarksText(value || '')}
+    disableClearable
+    clearOnBlur={false}
+    sx={{ minWidth: { xs: '100%', sm: '220px' } }}
+    renderInput={(params) => (
+      <TextField
+        {...params}
+        label="Select Specific Remark"
+        size="small"
+        variant="outlined"
+        inputProps={{ ...params.inputProps, autoComplete: 'off' }}
+      />
+    )}
+  />
     <Button
       variant="outlined"
       size="small"
@@ -543,6 +573,7 @@ const allContractors = await response.json();
             setStartDate(null);
             setEndDate(null);
             setPage(0);
+            setRemarksText("")
           }}
           sx={{
             flexShrink: 0,
@@ -550,7 +581,7 @@ const allContractors = await response.json();
             width: { xs: '100%', sm: 'auto' }, // full width clear button on mobile
           }}
         >
-          Clear Dates
+          Clear Filters
         </Button>
         <Button
       variant="outlined"

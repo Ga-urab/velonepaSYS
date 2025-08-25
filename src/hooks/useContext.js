@@ -24,7 +24,7 @@ export const AuthProvider = ({ children }) => {
           setIsLoggedIn(true);
           setUserCode(parsedUser.code);
           setIsAdmin(parsedUser.code === 'admin');
-          setIsDev(parsedUser.code === 'gaurab');
+          setIsDev(parsedUser.code === 'dev');
           setIsOfficial(parsedUser.code === "customerService");
         }
       } catch {

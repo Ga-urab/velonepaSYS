@@ -1,3 +1,4 @@
+// SysNavigation.js
 import { useState, useEffect } from "react";
 import { Menu, X } from "lucide-react";
 import {
@@ -17,6 +18,8 @@ import {
 } from "@mui/material";
 import { useRouter } from "next/router";
 
+// ✅ Import auth context
+import { useAuth } from "../hooks/useContext";
 export function SysNavigation() {
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -25,23 +28,34 @@ export function SysNavigation() {
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down("md"));
   const router = useRouter();
+  const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL;
 
-  // Map nav item id to actual route path
+  // ✅ get user roles
+  const { isDev, isAdmin } = useAuth();
+
+  // Base nav items
   const navItems = [
     { id: "backroom", label: "Backroom", path: "/backrooms" },
     { id: "contractors", label: "Contractors", path: "/contractorTable" },
     { id: "transactions", label: "Transactions", path: "/transactionTable" },
     { id: "ridereport", label: "Ride Report", path: "/ridereportTable" },
     { id: "visualdash", label: "Visual Dashboard", path: "/visualDashboard" },
+    { id: "attendance", label: "Attendance", action: "attendance" },
     { id: "logout", label: "Log Out", path: "/login" },
   ];
 
+  // ✅ Only show login + attendance if not dev/admin
+  const filteredNavItems = isDev || isAdmin
+    ? navItems
+    : navItems.filter((item) => ["attendance", "logout"].includes(item.id));
+
+  // Scroll tracking for nav highlight
   useEffect(() => {
     const handleScroll = () => {
       setScrolled(window.scrollY > 50);
       const currentPath = router.pathname.toLowerCase();
-      const matchedItem = navItems.find((item) =>
-        currentPath.includes(item.path.toLowerCase())
+      const matchedItem = filteredNavItems.find(
+        (item) => item.path && currentPath.includes(item.path.toLowerCase())
       );
       if (matchedItem) {
         setActiveSection(matchedItem.id);
@@ -51,26 +65,81 @@ export function SysNavigation() {
     window.addEventListener("scroll", handleScroll);
     handleScroll();
     return () => window.removeEventListener("scroll", handleScroll);
-  }, [router.pathname]);
+  }, [router.pathname, filteredNavItems]);
 
-const handleNavClick = (path) => {
-  if (path === "/login") {
-    const confirmed = window.confirm("Are you sure you want to log out?");
-    if (confirmed) {
-      localStorage.removeItem("loggedInUser");
-      router.push("/login");
-      setIsOpen(false);
+  // Attendance handler (same as before)...
+const handleAttendance = async () => {
+  try {
+    const user = JSON.parse(localStorage.getItem("loggedInUser"));
+    if (!user) {
+      alert("⚠️ No logged in user found!");
+      return;
     }
-    // If cancelled, just close the drawer (optional)
-    else {
-      setIsOpen(false);
-    }
-  } else {
-    router.push(path);
-    setIsOpen(false);
+
+    // Get current time as HH:MM AM/PM
+    const now = new Date();
+    const timeString = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+    // Show confirmation dialog
+    const confirmed = window.confirm(`Are you sure you want to proceed with checkin/checkout at ${timeString}?`);
+    if (!confirmed) return;
+
+    navigator.geolocation.getCurrentPosition(
+      async (pos) => {
+        const { latitude, longitude } = pos.coords;
+
+        const res = await fetch(`${backendUrl}/attendance`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            name: user.name,
+            latitude,
+            longitude,
+          }),
+        });
+
+        const data = await res.json();
+
+        if (!res.ok) {
+          alert(data.message || "Error marking attendance");
+          return;
+        }
+
+        if (data.checkIn && !data.checkOut) {
+          alert(`✅ Checked in successfully at ${timeString}`);
+        } else if (data.checkIn && data.checkOut) {
+          alert(`✅ Checked out successfully at ${timeString}`);
+        }
+      },
+      (err) => {
+        alert("Error getting location: " + err.message);
+      }
+    );
+  } catch (err) {
+    console.error(err);
+    alert("Unexpected error marking attendance");
   }
 };
 
+
+  const handleNavClick = (item) => {
+    if (item.path === "/login") {
+      const confirmed = window.confirm("Are you sure you want to log out?");
+      if (confirmed) {
+        localStorage.removeItem("loggedInUser");
+        router.push("/login");
+        setIsOpen(false);
+      } else {
+        setIsOpen(false);
+      }
+    } else if (item.action === "attendance") {
+      handleAttendance();
+      setIsOpen(false);
+    } else if (item.path) {
+      router.push(item.path);
+      setIsOpen(false);
+    }
+  };
 
   return (
     <AppBar
@@ -96,6 +165,7 @@ const handleNavClick = (path) => {
           VeloNepa
         </Typography>
 
+        {/* Desktop Navigation */}
         {!isMobile && (
           <Box
             sx={{
@@ -108,10 +178,10 @@ const handleNavClick = (path) => {
               border: "1px solid rgba(51,65,85,0.5)",
             }}
           >
-            {navItems.map((item) => (
+            {filteredNavItems.map((item) => (
               <Button
                 key={item.id}
-                onClick={() => handleNavClick(item.path)}
+                onClick={() => handleNavClick(item)}
                 variant={activeSection === item.id ? "contained" : "text"}
                 sx={{
                   borderRadius: 9999,
@@ -136,6 +206,7 @@ const handleNavClick = (path) => {
           </Box>
         )}
 
+        {/* Mobile Menu Button */}
         {isMobile && (
           <IconButton
             onClick={() => setIsOpen(!isOpen)}
@@ -147,6 +218,7 @@ const handleNavClick = (path) => {
         )}
       </Toolbar>
 
+      {/* Mobile Drawer */}
       <Drawer anchor="top" open={isOpen} onClose={() => setIsOpen(false)}>
         <Box
           sx={{
@@ -159,10 +231,10 @@ const handleNavClick = (path) => {
           }}
         >
           <List>
-            {navItems.map((item, index) => (
+            {filteredNavItems.map((item, index) => (
               <ListItem key={item.id} disablePadding>
                 <ListItemButton
-                  onClick={() => handleNavClick(item.path)}
+                  onClick={() => handleNavClick(item)}
                   sx={{
                     borderRadius: 2,
                     px: 2,
