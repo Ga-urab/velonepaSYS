@@ -15,6 +15,7 @@ import {
 } from "@mui/material";
 import { QrCode, CameraAlt, Keyboard, ArrowBack, CheckCircle, ErrorOutline } from "@mui/icons-material";
 import Link from "next/link";
+
 // import { getWorkshopByQr } from "../lib/data";
 const defColor = "#fafaf2ff"
 const text = "#21211f"

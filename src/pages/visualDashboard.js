@@ -5,6 +5,17 @@ import RemarksSummaryPage from "../visuals/remarksBar";
 import { SysNavigation } from "../components/sysNavigation";
 import TopContractorsRemarksPage from "../visuals/highestRemarker";
 import ContractorsRegistrationLineChart from "../visuals/dailyConChart";
+
+// RideReports charts
+import RidesPerDriverChart from "../visuals/ridesPerDriver";
+import RevenuePerDriverChart from "../visuals/revenuePerDriver";
+import RidesPerVehicleChart from "../visuals/riderPerVehicle";
+import AverageFarePerDayChart from "../visuals/avgFarePerDay";
+import TopDriversByRidesChart from "../visuals/topDriversbyRide";
+import TopDriversByRevenueChart from "../visuals/topDriversByRevenue";
+import TopVehiclesByRidesChart from "../visuals/topVehiclesbyRides";
+import TopVehiclesByRevenueChart from "../visuals/topVehiclesByRevenue";
+
 const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL;
 
 export default function Dashboard() {
@@ -13,33 +24,32 @@ export default function Dashboard() {
   useEffect(() => {
     fetch(`${backendUrl}/contractors/stage-distribution`)
       .then(res => res.json())
-      .then(resData => {
-        // Just checking data but not used here in this Dashboard
-        if (!Array.isArray(resData.data)) {
-          console.error("Unexpected API response:", resData);
-        }
-        setLoading(false);
-      })
-      .catch(err => {
-        console.error("Error fetching data:", err);
-        setLoading(false);
-      });
+      .then(() => setLoading(false))
+      .catch(() => setLoading(false));
   }, []);
 
   if (loading) {
     return (
-      <Box
-        sx={{
-          height: "100vh",
-          display: "flex",
-          justifyContent: "center",
-          alignItems: "center",
-        }}
-      >
+      <Box sx={{ height: "100vh", display: "flex", justifyContent: "center", alignItems: "center" }}>
         <CircularProgress />
       </Box>
     );
   }
+
+  const charts = [
+    RemarksSummaryPage,
+    StagePieChartPage,
+    TopContractorsRemarksPage,
+    ContractorsRegistrationLineChart,
+    RidesPerDriverChart,
+    RevenuePerDriverChart,
+    // RidesPerVehicleChart,
+    AverageFarePerDayChart,
+   // TopDriversByRidesChart,
+    TopDriversByRevenueChart,
+    TopVehiclesByRidesChart,
+    // TopVehiclesByRevenueChart,
+  ];
 
   return (
     <>
@@ -47,7 +57,7 @@ export default function Dashboard() {
       <Box
         sx={{
           mt: 9,
-          mb:4,
+          mb: 4,
           px: 2,
           display: "flex",
           flexWrap: "wrap",
@@ -55,22 +65,20 @@ export default function Dashboard() {
           justifyContent: "center",
         }}
       >
-        {[RemarksSummaryPage, StagePieChartPage, TopContractorsRemarksPage, ContractorsRegistrationLineChart].map(
-          (Component, idx) => (
-            <Box
-              key={idx}
-              sx={{
-                width: 'calc(50% - 12px)', // 2 per row minus half the gap
-                minWidth: 300,             // optional: prevent too narrow on small screens
-                minHeight: 450,               // fixed height
-                display: "flex",
-                flexDirection: "column",
-              }}
-            >
-              <Component />
-            </Box>
-          )
-        )}
+        {charts.map((Component, idx) => (
+          <Box
+            key={idx}
+            sx={{
+              width: "calc(50% - 12px)", 
+              minWidth: 300,
+              minHeight: 450,
+              display: "flex",
+              flexDirection: "column",
+            }}
+          >
+            <Component />
+          </Box>
+        ))}
       </Box>
     </>
   );

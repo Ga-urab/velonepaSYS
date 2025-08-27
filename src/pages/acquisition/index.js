@@ -114,7 +114,7 @@ export default function HomePage() {
             </Card>
           </Grid>
 
-          {/* Driver Registration */}
+          {/* Scout Registration */}
           <Grid item xs={12} md={6} lg={3}>
             <Card sx={{ width: 250, background: defColor,cursor: "pointer", "&:hover": { boxShadow: 6 } }}>
               <CardHeader
@@ -135,15 +135,15 @@ export default function HomePage() {
                     >
                       <Users size={24} color="#9333ea" />
                     </Box>
-                    <Typography variant="h6" sx={{color:text}}>Driver Registration</Typography>
+                    <Typography variant="h6" sx={{color:text}}>Scout Registration</Typography>
                     <Typography variant="body2" sx={{color:secText}}>
-                      Register new drivers
+                      Register new scouts
                     </Typography>
                   </Box>
                 }
               />
               <CardContent>
-                <Link href="/register" passHref legacyBehavior>
+                <Link href="/acquisition/register" passHref legacyBehavior>
 <Button
   fullWidth
   variant="outlined"

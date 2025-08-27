@@ -1,5 +1,5 @@
 // pages/admin.js
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/router";
 import {
   Container,
@@ -129,6 +129,7 @@ const drivers = [
     registeredAt: new Date("2024-05-15"),
   },
 ];
+const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL;
 
 
 export default function AdminDashboard() {
@@ -139,6 +140,63 @@ export default function AdminDashboard() {
   const [newWorkshop, setNewWorkshop] = useState({});
   const [driverDialogOpen, setDriverDialogOpen] = useState(false);
   const [workshopDialogOpen, setWorkshopDialogOpen] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [workshops, setWorkshops] = useState([]);
+const [scouts, setScouts] = useState([]);
+
+const fetchWorkshops = async () => {
+    try {
+      setLoading(true);
+      const res = await fetch(`${backendUrl}/recruitment/workshops`); // Adjust API base URL
+      const data = await res.json();
+      setWorkshops(data);
+    } catch (err) {
+      console.error("Error fetching workshops:", err);
+    } finally {
+      setLoading(false);
+    }
+  };
+const fetchScouts = async () => {
+  try {
+    const res = await fetch(`${backendUrl}/recruitment/scouts`);
+    const data = await res.json();
+    setScouts(data);
+  } catch (err) {
+    console.error("Error fetching scouts:", err);
+  }
+};
+  // 🔹 Add workshop
+  const addWorkshop = async (workshop) => {
+    try {
+      const res = await fetch(`${backendUrl}/recruitment/workshop`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          workshopId: `workshop-${Date.now()}`, // auto-generate simple ID
+          scoutId: workshop.scoutId || "scout-1", // temp: pick an existing scout
+          name: workshop.name,
+          location: workshop.location,
+        }),
+      });
+   await fetchWorkshops();
+    } catch (err) {
+    console.error("❌ Error adding workshop:", err);
+    alert(`❌ Error: ${err.message}`);
+    }
+  };
+
+useEffect(() => {
+  fetchScouts();
+  fetchWorkshops(); // keep fetching workshops as before
+}, []);
+
+  const handleAddWorkshop = () => {
+    if (newWorkshop.name && newWorkshop.location) {
+      addWorkshop(newWorkshop);
+      setNewWorkshop({});
+      setWorkshopDialogOpen(false);
+    }
+  };
 
   const handleAddDriver = () => {
     if (
@@ -151,14 +209,6 @@ export default function AdminDashboard() {
       addDriver(newDriver);
       setNewDriver({});
       setDriverDialogOpen(false);
-    }
-  };
-
-  const handleAddWorkshop = () => {
-    if (newWorkshop.name && newWorkshop.location) {
-      addWorkshop(newWorkshop);
-      setNewWorkshop({});
-      setWorkshopDialogOpen(false);
     }
   };
 
@@ -303,87 +353,96 @@ export default function AdminDashboard() {
         )}
 
         {/* Workshops Tab */}
-        {tab === 1 && (
-        <Card>
-  <CardHeader
-    title="Workshop Management"
-    subheader="Manage workshop locations & QR codes"
-    action={
-      <Button
-        variant="contained"
-        startIcon={<Add />}
-        onClick={() => setWorkshopDialogOpen(true)}
-      >
-        Add Workshop
-      </Button>
-    }
-  />
-  <CardContent>
-    <Box
-      sx={{
-        display: "flex",
-        flexWrap: "wrap",
-        gap: 3,
-      }}
-    >
-      {workshops.map((w) => (
-        <Box
-          key={w.id}
-          sx={{
-            flex: "1 1 calc(25% - 24px)", // 4 columns, accounting for gap
-            minWidth: 250,                // prevent shrinking too small
-            display: "flex",              // ensures equal height cards
-          }}
-        >
-          <Card sx={{ border: "2px solid #eee", flex: 1 }}>
+    {tab === 1 && (
+          <Card>
             <CardHeader
-              title={w.name}
-              subheader={w.location}
+              title="Workshop Management"
+              subheader="Manage workshop locations & QR codes"
               action={
-                <Chip
-                  label={`${drivers.filter((d) => d.workshopId === w.id).length} drivers`}
-                  variant="outlined"
-                />
+                <Button
+                  variant="contained"
+                  startIcon={<Add />}
+                  onClick={() => setWorkshopDialogOpen(true)}
+                >
+                  Add Workshop
+                </Button>
               }
             />
             <CardContent>
-              <Stack spacing={2}>
-                <Box
-                  sx={{
-                    textAlign: "center",
-                    bgcolor: "#f5f5f5",
-                    borderRadius: 2,
-                    p: 4,
+              {loading ? (
+                <Typography>Loading workshops...</Typography>
+              ) : (
+                <Box sx={{ display: "flex", flexWrap: "wrap", gap: 3 }}>
+               {workshops.map((w) => (
+  <Box key={w._id} sx={{ flex: "1 1 calc(25% - 24px)", minWidth: 250 }}>
+    <Card sx={{ border: "2px solid #eee", flex: 1 }}>
+      <CardHeader
+        title={w.name}
+        subheader={w.location}
+        action={
+          <Chip
+            label={`${w.drivers?.length || 0} drivers`}
+            variant="outlined"
+          />
+        }
+      />
+      <CardContent>
+        <Stack spacing={2}>
+          <Box
+            sx={{
+              textAlign: "center",
+              bgcolor: "#f5f5f5",
+              borderRadius: 2,
+              p: 3,
+            }}
+          >
+            {w.qrCodeUrl ? (
+              <>
+                <img
+                  src={w.qrCodeUrl}
+                  alt={`QR for ${w.name}`}
+                  style={{
+                    width: "150px",
+                    height: "150px",
+                    marginBottom: "8px",
                   }}
+                />
+                <Button
+                  variant="outlined"
+                  size="small"
+                  sx={{ mt: 1 }}
+                  component="a"
+                  href={w.qrCodeUrl}
+                  download={`${w.name}-qr.png`}
                 >
-                  <QrCode sx={{ fontSize: 48, color: "grey.500", mb: 1 }} />
-                  <Typography variant="body2" color="text.secondary">
-                    QR Code: {w.qrCode}
-                  </Typography>
-                  <Button variant="outlined" size="small" sx={{ mt: 1 }}>
-                    Download QR
-                  </Button>
+                  Download QR
+                </Button>
+              </>
+            ) : (
+              <>
+                <QrCode sx={{ fontSize: 48, color: "grey.500", mb: 1 }} />
+                <Typography variant="body2" color="text.secondary">
+                  QR Pending
+                </Typography>
+              </>
+            )}
+          </Box>
+          <Stack direction="row" spacing={1} alignItems="center">
+            <CalendarToday fontSize="small" />
+            <Typography variant="caption">
+              Created: {new Date(w.createdAt).toLocaleDateString()}
+            </Typography>
+          </Stack>
+        </Stack>
+      </CardContent>
+    </Card>
+  </Box>
+))}
+
                 </Box>
-                <Stack
-                  direction="row"
-                  spacing={1}
-                  alignItems="center"
-                  color="text.secondary"
-                >
-                  <CalendarToday fontSize="small" />
-                  <Typography variant="caption">
-                    Created: {w.createdAt.toLocaleDateString()}
-                  </Typography>
-                </Stack>
-              </Stack>
+              )}
             </CardContent>
           </Card>
-        </Box>
-      ))}
-    </Box>
-  </CardContent>
-</Card>
-
         )}
 
         {/* Add Driver Dialog */}
@@ -462,6 +521,21 @@ export default function AdminDashboard() {
                 value={newWorkshop.location || ""}
                 onChange={(e) => setNewWorkshop({ ...newWorkshop, location: e.target.value })}
               />
+<TextField
+  select
+  SelectProps={{ native: true }}
+  value={newWorkshop.scoutId || ""}
+  onChange={(e) => setNewWorkshop({ ...newWorkshop, scoutId: e.target.value })}
+  helperText="Select the Scout that manages this workshop"
+>
+  <option value="">Select scout</option>
+  {scouts.map((s) => (
+    <option key={s._id} value={s.scoutId}>
+      {s.fullName} ({s.phoneNumber})
+    </option>
+  ))}
+</TextField>
+
             </Stack>
           </DialogContent>
           <DialogActions>
