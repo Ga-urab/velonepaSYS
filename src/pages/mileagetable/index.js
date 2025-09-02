@@ -1,8 +1,9 @@
-import { useState, useEffect } from "react";
+
+ import { useState, useEffect } from "react";
 import {
   Table, TableBody, TableCell, TableContainer,
   TableHead, TableRow, Paper, Typography,
-  Collapse, IconButton, CircularProgress
+  Collapse, IconButton, CircularProgress, Button
 } from "@mui/material";
 import { KeyboardArrowDown, KeyboardArrowUp } from "@mui/icons-material";
 const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL;
@@ -31,6 +32,35 @@ export default function TopDriversPage() {
     setOpenDay(openDay === index ? null : index);
   };
 
+  const exportToCSV = () => {
+    if (!data.length) return;
+
+    let rows = [["Day", "Driver ID", "Total Mileage", "Total Earning", "Earning per KM"]];
+
+    data.forEach((day) => {
+      day.topDrivers.forEach((driver) => {
+        rows.push([
+          day.day,
+          driver.driverId,
+          driver.totalMileage,
+          driver.totalEarning,
+          driver.earningPerKm.toFixed(2),
+        ]);
+      });
+    });
+
+    let csvContent =
+      "data:text/csv;charset=utf-8," +
+      rows.map((e) => e.join(",")).join("\n");
+
+    const link = document.createElement("a");
+    link.href = encodeURI(csvContent);
+    link.download = "top_drivers.csv";
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
   if (loading) {
     return (
       <div className="flex justify-center items-center h-screen">
@@ -44,6 +74,17 @@ export default function TopDriversPage() {
       <Typography variant="h5" sx={{ mb: 2, fontWeight: "bold" }}>
         Top Drivers Earnings Per KM
       </Typography>
+
+      {/* Export Button */}
+      <Button
+        variant="contained"
+        color="primary"
+        sx={{ mb: 2 }}
+        onClick={exportToCSV}
+      >
+        Export to CSV
+      </Button>
+
       <Table>
         <TableHead>
           <TableRow>
