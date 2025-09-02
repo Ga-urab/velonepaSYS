@@ -5,6 +5,7 @@ import {
   Collapse, IconButton, CircularProgress
 } from "@mui/material";
 import { KeyboardArrowDown, KeyboardArrowUp } from "@mui/icons-material";
+const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL;
 
 export default function TopDriversPage() {
   const [data, setData] = useState([]);
@@ -14,7 +15,7 @@ export default function TopDriversPage() {
   useEffect(() => {
     async function fetchData() {
       try {
-        const res = await fetch("http://localhost:3001/ridereport/charts/earning-per-km-goal-bonus"); 
+        const res = await fetch(`${backendUrl}/ridereport/charts/earning-per-km-goal-bonus`); 
         const json = await res.json();
         setData(json);
       } catch (err) {
