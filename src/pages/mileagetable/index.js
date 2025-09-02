@@ -1,19 +1,48 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
   Table, TableBody, TableCell, TableContainer,
-  TableHead, TableRow, Paper, Typography, Collapse, IconButton
+  TableHead, TableRow, Paper, Typography,
+  Collapse, IconButton, CircularProgress
 } from "@mui/material";
 import { KeyboardArrowDown, KeyboardArrowUp } from "@mui/icons-material";
 
-export default function TopDriversTable({ data }) {
+export default function TopDriversPage() {
+  const [data, setData] = useState([]);
   const [openDay, setOpenDay] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    async function fetchData() {
+      try {
+        const res = await fetch("http://localhost:3001/ridereport/charts/earning-per-km-goal-bonus"); 
+        const json = await res.json();
+        setData(json);
+      } catch (err) {
+        console.error("Error fetching drivers:", err);
+      } finally {
+        setLoading(false);
+      }
+    }
+    fetchData();
+  }, []);
 
   const handleToggle = (index) => {
     setOpenDay(openDay === index ? null : index);
   };
 
+  if (loading) {
+    return (
+      <div className="flex justify-center items-center h-screen">
+        <CircularProgress />
+      </div>
+    );
+  }
+
   return (
-    <TableContainer component={Paper} sx={{ mt: 3 }}>
+    <TableContainer component={Paper} sx={{ mt: 3, p: 2 }}>
+      <Typography variant="h5" sx={{ mb: 2, fontWeight: "bold" }}>
+        Top Drivers Earnings Per KM
+      </Typography>
       <Table>
         <TableHead>
           <TableRow>
