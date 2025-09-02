@@ -1,0 +1,79 @@
+<mxfile host="65bd71144e">
+    <diagram name="FleetERD" id="fleet-erd">
+        <mxGraphModel dx="1064" dy="1622" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
+            <root>
+                <mxCell id="0"/>
+                <mxCell id="1" parent="0"/>
+                <mxCell id="User" value="User - _id - name - phone - role - assignedBike - employmentShift - salary" style="shape=rectangle;whiteSpace=wrap;rounded=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" parent="1" vertex="1">
+                    <mxGeometry x="90" y="50" width="180" height="140" as="geometry"/>
+                </mxCell>
+                <mxCell id="2" style="edgeStyle=none;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="Bike" target="Rental">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="30" y="322" as="targetPoint"/>
+                        <Array as="points">
+                            <mxPoint x="50" y="-120"/>
+                            <mxPoint x="50" y="320"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="Bike" value="Bike - _id - plateNumber - model - status - assignedTo - mileage - blockedUntil" style="shape=rectangle;whiteSpace=wrap;rounded=1;fillColor=#ffe6cc;strokeColor=#d79b00;" parent="1" vertex="1">
+                    <mxGeometry x="310" y="-190" width="200" height="140" as="geometry"/>
+                </mxCell>
+                <mxCell id="EmploymentShiftLog" value="EmploymentShiftLog - _id - bikeId - userId - date - earnings" style="shape=rectangle;whiteSpace=wrap;rounded=1;fillColor=#e1d5e7;strokeColor=#9673a6;" parent="1" vertex="1">
+                    <mxGeometry x="350" y="60" width="200" height="120" as="geometry"/>
+                </mxCell>
+                <mxCell id="Rental" value="Rental - _id - bikeId - userId - startTime - endTime - status - fare" style="shape=rectangle;whiteSpace=wrap;rounded=1;fillColor=#d5e8d4;strokeColor=#82b366;" parent="1" vertex="1">
+                    <mxGeometry x="80" y="250" width="200" height="140" as="geometry"/>
+                </mxCell>
+                <mxCell id="Payment" value="Payment - _id - relatedTo - userId - type - amount" style="shape=rectangle;whiteSpace=wrap;rounded=1;fillColor=#fff2cc;strokeColor=#d6b656;" parent="1" vertex="1">
+                    <mxGeometry x="480" y="260" width="200" height="120" as="geometry"/>
+                </mxCell>
+                <mxCell id="Maintenance" value="Maintenance - _id - bikeId - type - cost - fuelLiters - date" style="shape=rectangle;whiteSpace=wrap;rounded=1;fillColor=#f8cecc;strokeColor=#b85450;" parent="1" vertex="1">
+                    <mxGeometry x="610" y="60" width="200" height="120" as="geometry"/>
+                </mxCell>
+                <mxCell id="edge1" style="entryX=0;entryY=1;entryDx=0;entryDy=0;" parent="1" source="User" target="Bike" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="180" y="-50"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="edge2" style="entryX=0.31;entryY=-0.017;entryDx=0;entryDy=0;entryPerimeter=0;" parent="1" source="Bike" target="EmploymentShiftLog" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="edge3" parent="1" source="User" target="EmploymentShiftLog" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="edge5" parent="1" source="User" target="Rental" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="edge6" parent="1" source="Rental" target="Payment" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="edge7" style="exitX=0.25;exitY=1;exitDx=0;exitDy=0;entryX=0.02;entryY=0.175;entryDx=0;entryDy=0;entryPerimeter=0;" parent="1" source="EmploymentShiftLog" target="Payment" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="470" y="280" as="targetPoint"/>
+                        <Array as="points">
+                            <mxPoint x="400" y="280"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="edge8" style="exitX=1;exitY=0.5;exitDx=0;exitDy=0;" parent="1" source="Bike" target="Maintenance" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="710" y="-120"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="edge9" style="entryX=1.015;entryY=0.433;entryDx=0;entryDy=0;entryPerimeter=0;" parent="1" source="Maintenance" target="Payment" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="710" y="320" as="targetPoint"/>
+                        <Array as="points">
+                            <mxPoint x="710" y="312"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+</mxfile>
