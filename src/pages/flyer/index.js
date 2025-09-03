@@ -12,7 +12,7 @@ export default function FlyerGenerator() {
 
     // Load flyer background
     const flyer = new Image();
-    flyer.src = "/rawfly.png"; // put your raw flyer in /public/flyers/rawfly.png
+    flyer.src = "/rawflyer.png"; // put your raw flyer in /public/flyers/rawfly.png
     flyer.onload = () => {
       canvas.width = flyer.width;
       canvas.height = flyer.height;
@@ -25,7 +25,7 @@ export default function FlyerGenerator() {
           // Make QR even bigger
           const qrSize = 1000; // larger size
           const qrX = (canvas.width - qrSize) / 2;
-          const qrY = (canvas.height - qrSize) / 2 - 250; // push up
+          const qrY = (canvas.height - qrSize) / 2 - 280; // push up
 
           ctx.drawImage(qrImg, qrX, qrY, qrSize, qrSize);
 
@@ -66,7 +66,7 @@ export default function FlyerGenerator() {
         <div>
           <h3>Generated Flyer:</h3>
           <img src={result} alt="Flyer" style={{ width: 400 }} />
-          <a href={result} download="flyer.png">
+          <a href={result} download={`fly${number}.png`}>
             Download Flyer
           </a>
         </div>

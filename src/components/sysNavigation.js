@@ -40,6 +40,8 @@ export function SysNavigation() {
     { id: "transactions", label: "Transactions", path: "/transactionTable" },
     { id: "ridereport", label: "Ride Report", path: "/ridereportTable" },
     { id: "visualdash", label: "Visual Dashboard", path: "/visualDashboard" },
+        { id: "weeklyTracker", label: "Weekly Performance", path: "/weeklyTracker" },
+
     { id: "attendance", label: "Attendance", action: "attendance" },
     { id: "logout", label: "Log Out", path: "/login" },
   ];
